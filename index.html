@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Daily Expense Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--tx:#14212b;--mut:#6b7a86;--ac:#0f766e;--g:#0f9d58;--r:#d6453d;--bd:#dde4ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1519;--card:#172127;--tx:#e8eef2;--mut:#93a3ae;--ac:#2fb5a8;--g:#3ccf85;--r:#ff6f67;--bd:#26343c}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 6px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0;letter-spacing:-.2px}
+.ic{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--bd);font-size:20px}
+#search{width:100%;margin:10px 0 8px;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card)}
+.per{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.per button{white-space:nowrap;padding:6px 13px;border-radius:99px;border:1px solid var(--bd);background:var(--card);font-size:14px}
+.per .on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}
+.nav.off button{visibility:hidden}
+.nav b{font-size:17px;text-align:center}
+.nav button{font-size:26px;width:44px;color:var(--ac)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:14px;border:1px solid var(--bd);padding:10px 4px;text-align:center;font-size:13px;color:var(--mut)}
+.sum b{display:block;font-size:16px;margin-top:2px}
+.g{color:var(--g)}.r{color:var(--r)}
+.tabs{display:flex;margin-top:10px;border-bottom:1px solid var(--bd)}
+.tabs button{flex:1;padding:10px;color:var(--mut);border-bottom:3px solid transparent}
+.tabs .on{color:var(--ac);border-color:var(--ac);font-weight:600}
+main{padding:0 14px}
+.dh{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);padding:14px 2px 6px}
+.it{display:flex;align-items:center;gap:12px;background:var(--card);padding:10px 12px;border:1px solid var(--bd);border-radius:12px;margin-bottom:6px;width:100%;text-align:left}
+.em{font-size:26px;width:38px;text-align:center}
+.it .d{flex:1;min-width:0}
+.it .d b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it small{color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:50px 20px}
+.donut{display:block;margin:16px auto 6px;width:230px;max-width:70%}
+.lg{display:flex;align-items:center;gap:10px;width:100%;padding:9px 4px;border-bottom:1px solid var(--bd);text-align:left}
+.lg i{width:12px;height:12px;border-radius:4px;flex:none}
+.lg span:nth-child(3){flex:1}
+.lg em{font-style:normal;color:var(--mut);font-size:13px;width:48px;text-align:right}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border-radius:10px}
+.seg .on{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0002}
+#fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:60px;height:60px;border-radius:50%;background:var(--ac);color:#fff;font-size:34px;box-shadow:0 6px 18px #0f766e66;z-index:6}
+.modal{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end}
+.hidden{display:none!important}
+.sheet{background:var(--card);width:100%;max-height:92%;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.sheet h2{margin:0 0 12px;font-size:18px}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.f input,.f select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg)}
+.emrow{display:flex;gap:8px}
+.emi{width:60px!important;text-align:center;font-size:24px}
+.sg{position:relative;flex:1}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:9;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 20px #0003;margin-top:3px;overflow:hidden}
+.sug div{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--bd)}
+.sug div span:nth-child(2){flex:1}.sug small{color:var(--mut)}
+.qe{display:flex;gap:2px;overflow-x:auto;margin-bottom:12px}
+.qe button{font-size:24px;padding:4px 6px}
+.acts{display:flex;gap:8px;margin-top:6px}
+.acts button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--bd)}
+.acts .pri{background:var(--ac);color:#fff;border-color:var(--ac);flex:2;font-weight:600}
+.acts .dng{color:var(--r)}
+.mb{display:block;width:100%;text-align:left;padding:14px 6px;border-bottom:1px solid var(--bd)}
+.mb small{display:block;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>💸 My Daily Expenses</h1><button id="menuBtn" class="ic" aria-label="Menu">⋯</button></div>
+  <input id="search" type="search" placeholder="🔍 Search: milk, petrol, charity…">
+  <div class="per" id="per"></div>
+  <div class="nav" id="nav"><button id="prev" aria-label="Previous">‹</button><b id="lbl"></b><button id="next" aria-label="Next">›</button></div>
+  <div class="sum"><div>Income<b class="g" id="sI"></b></div><div>Expense<b class="r" id="sE"></b></div><div>Balance<b id="sB"></b></div></div>
+  <div class="tabs"><button data-t="list" class="on">Transactions</button><button data-t="chart">Pie chart</button></div>
+</header>
+<main id="main"></main>
+<button id="fab" aria-label="Add entry">+</button>
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const KEY="expenseTracker.v1";
+const CAT={
+ exp:[["Grocery","🛒"],["Milk & Dairy","🥛"],["Food & Dining","🍽️"],["Commute","🚌"],["Petrol","⛽"],["Bills","🧾"],["Rent / EMI","🏠"],["Charity","🙏"],["Health","💊"],["Shopping","🛍️"],["Education","📚"],["Entertainment","🎬"],["Other","📦"]],
+ inc:[["Salary","💼"],["Business","🏪"],["Gift","🎁"],["Interest","🏦"],["Other","💰"]]};
+const EMO=["🥛","🛒","⛽","🚌","🚕","🍽️","☕","🍎","🥦","🍗","💡","📱","🧾","🏠","🙏","💊","🛍️","📚","🎬","🎁","💼","💰","🏦","🚗","✈️","👶","🐕","✂️","🔧"];
+const COL=["#0f766e","#e0803a","#4f6bed","#d6453d","#8b5cf6","#e2b714","#2aa7d8","#c2417a","#5b8c3a","#7a6a5a","#14b8a6","#f97316","#64748b"];
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const fmt=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const catEmoji=(ty,c)=>(CAT[ty].find(x=>x[0]===c)||["","📦"])[1];
+
+let tx=[];try{tx=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tx))}catch(e){}};
+let st={anchor:new Date(),period:"month",q:"",tab:"list",ct:"exp"};
+const PER=[["month","Month"],["quarter","Quarter"],["half","6 Months"],["year","Year"],["all","All"]];
+const STEP={month:1,quarter:3,half:6,year:12};
+
+function range(){
+ const y=st.anchor.getFullYear(),m=st.anchor.getMonth();let s,e;
+ if(st.period=="month"){s=new Date(y,m,1);e=new Date(y,m+1,1)}
+ else if(st.period=="quarter"){const q=Math.floor(m/3)*3;s=new Date(y,q,1);e=new Date(y,q+3,1)}
+ else if(st.period=="half"){const h=m<6?0:6;s=new Date(y,h,1);e=new Date(y,h+6,1)}
+ else if(st.period=="year"){s=new Date(y,0,1);e=new Date(y+1,0,1)}
+ else{s=new Date(1900,0,1);e=new Date(3000,0,1)}
+ return [iso(s),iso(e)];
+}
+function label(){
+ const y=st.anchor.getFullYear(),m=st.anchor.getMonth();
+ if(st.period=="month")return st.anchor.toLocaleString("en-IN",{month:"long",year:"numeric"});
+ if(st.period=="quarter")return "Q"+(Math.floor(m/3)+1)+" "+y;
+ if(st.period=="half")return (m<6?"Jan – Jun ":"Jul – Dec ")+y;
+ if(st.period=="year")return String(y);
+ return "All time";
+}
+function visible(){
+ const q=st.q.trim().toLowerCase();let l;
+ if(q)l=tx.filter(t=>(t.desc+" "+t.cat).toLowerCase().includes(q));
+ else{const[s,e]=range();l=tx.filter(t=>t.date>=s&&t.date<e)}
+ return l.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+}
+
+function render(){
+ const l=visible(),searching=!!st.q.trim();
+ $("#lbl").textContent=searching?"Search: “"+st.q.trim()+"” (all dates)":label();
+ $("#nav").classList.toggle("off",searching||st.period=="all");
+ $("#per").innerHTML=PER.map(p=>`<button data-p="${p[0]}" class="${st.period==p[0]?"on":""}">${p[1]}</button>`).join("");
+ let I=0,E=0;l.forEach(t=>t.type=="inc"?I+=t.amt:E+=t.amt);
+ $("#sI").textContent=fmt(I);$("#sE").textContent=fmt(E);
+ const B=$("#sB");B.textContent=fmt(I-E);B.className=I-E<0?"r":"g";
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==st.tab));
+ $("#main").innerHTML=st.tab=="list"?renderList(l,searching):renderChart(l);
+}
+
+function renderList(l,searching){
+ if(!l.length)return `<div class="empty">${searching?"Nothing found. Try another word.":"No entries yet.<br>Tap <b>+</b> to add your first one."}</div>`;
+ const groups={};l.forEach(t=>(groups[t.date]=groups[t.date]||[]).push(t));
+ let h="";
+ for(const d of Object.keys(groups)){
+  const spent=groups[d].filter(t=>t.type=="exp").reduce((a,t)=>a+t.amt,0);
+  const dt=new Date(d+"T00:00");
+  h+=`<div class="dh"><span>${dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</span><span>${spent?"Spent "+fmt(spent):""}</span></div>`;
+  groups[d].forEach(t=>{h+=`<button class="it" data-id="${t.id}"><span class="em">${esc(t.emoji)}</span><span class="d"><b>${esc(t.desc)}</b><small>${esc(t.cat)}</small></span><b class="${t.type=="inc"?"g":"r"}">${t.type=="inc"?"+":"−"}${fmt(t.amt)}</b></button>`});
+ }
+ return h;
+}
+
+function renderChart(l){
+ const by={};l.filter(t=>t.type==st.ct).forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);
+ const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),tot=rows.reduce((a,r)=>a+r[1],0);
+ const seg=`<div class="seg" style="margin-top:14px"><button data-ct="exp" class="${st.ct=="exp"?"on":""}">Expense</button><button data-ct="inc" class="${st.ct=="inc"?"on":""}">Income</button></div>`;
+ if(!tot)return seg+`<div class="empty">No ${st.ct=="exp"?"expenses":"income"} in this period.</div>`;
+ const C=2*Math.PI*40;let cum=0,arcs="";
+ rows.forEach((r,i)=>{const len=r[1]/tot*C;arcs+=`<circle cx="60" cy="60" r="40" fill="none" stroke="${COL[i%COL.length]}" stroke-width="22" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-cum}" transform="rotate(-90 60 60)"/>`;cum+=len});
+ const leg=rows.map((r,i)=>`<button class="lg" data-cat="${esc(r[0])}"><i style="background:${COL[i%COL.length]}"></i><span>${catEmoji(st.ct,r[0])}</span><span>${esc(r[0])}</span><em>${(r[1]/tot*100).toFixed(1)}%</em><b>${fmt(r[1])}</b></button>`).join("");
+ return seg+`<svg class="donut" viewBox="0 0 120 120">${arcs}<text x="60" y="57" text-anchor="middle" font-size="7" fill="var(--mut)">Total</text><text x="60" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="var(--tx)">${fmt(tot)}</text></svg>${leg}<p class="empty" style="padding:12px">Tap a category to see its entries.</p>`;
+}
+
+/* ---------- Add / edit ---------- */
+function openForm(t){
+ const edit=!!t;
+ const f=t?{...t}:{type:"exp",date:iso(new Date()),cat:CAT.exp[0][0],emoji:CAT.exp[0][1],desc:"",amt:""};
+ let touched=edit;
+ $("#sheet").innerHTML=`<h2>${edit?"Edit entry":"Add entry"}</h2>
+ <div class="seg"><button data-ty="exp">Expense</button><button data-ty="inc">Income</button></div>
+ <div class="f"><label>Amount (₹)</label><input id="fa" inputmode="decimal" placeholder="0" value="${f.amt}"></div>
+ <div class="f"><label>Date</label><input id="fd" type="date" value="${f.date}"></div>
+ <div class="f"><label>Category</label><select id="fc"></select></div>
+ <div class="f"><label>Emoji and description</label><div class="emrow"><input id="fe" class="emi" maxlength="8" value="${esc(f.emoji)}"><div class="sg"><input id="fn" autocomplete="off" placeholder="e.g. Milk, Petrol, Auto fare" value="${esc(f.desc)}"><div id="sug" class="sug hidden"></div></div></div></div>
+ <div class="qe">${EMO.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join("")}</div>
+ <div class="acts"><button id="cx">Cancel</button>${edit?'<button id="dl" class="dng">Delete</button>':""}<button id="sv" class="pri">Save</button></div>`;
+ $("#modal").classList.remove("hidden");
+ const sheet=$("#sheet");
+ const setType=ty=>{
+  f.type=ty;
+  sheet.querySelectorAll("[data-ty]").forEach(b=>b.classList.toggle("on",b.dataset.ty==ty));
+  if(!CAT[ty].some(c=>c[0]==f.cat))f.cat=CAT[ty][0][0];
+  $("#fc").innerHTML=CAT[ty].map(c=>`<option value="${esc(c[0])}" ${c[0]==f.cat?"selected":""}>${c[1]} ${esc(c[0])}</option>`).join("");
+  if(!touched)$("#fe").value=catEmoji(ty,f.cat);
+ };
+ setType(f.type);
+ sheet.querySelectorAll("[data-ty]").forEach(b=>b.onclick=()=>setType(b.dataset.ty));
+ $("#fc").onchange=e=>{f.cat=e.target.value;if(!touched)$("#fe").value=catEmoji(f.type,f.cat)};
+ $("#fe").oninput=()=>touched=true;
+ sheet.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{$("#fe").value=b.dataset.e;touched=true});
+ const sug=$("#sug");
+ $("#fn").oninput=e=>{
+  const v=e.target.value.trim().toLowerCase();
+  if(!v){sug.classList.add("hidden");return}
+  const seen=new Set(),out=[];
+  for(const x of [...tx].sort((a,b)=>b.date.localeCompare(a.date))){
+   const k=x.desc.toLowerCase();
+   if(x.type==f.type&&k.startsWith(v)&&!seen.has(k)){seen.add(k);out.push(x)}
+   if(out.length>=6)break;
+  }
+  sug.innerHTML=out.map((x,i)=>`<div data-i="${i}"><span>${esc(x.emoji)}</span><span>${esc(x.desc)}</span><small>${fmt(x.amt)}</small></div>`).join("");
+  sug.classList.toggle("hidden",!out.length);
+  sug.onpointerdown=ev=>{
+   const el=ev.target.closest("[data-i]");if(!el)return;ev.preventDefault();
+   const x=out[el.dataset.i];
+   $("#fn").value=x.desc;$("#fe").value=x.emoji;touched=true;
+   f.cat=x.cat;$("#fc").value=x.cat;
+   if(!$("#fa").value)$("#fa").value=x.amt;
+   sug.classList.add("hidden");
+  };
+ };
+ $("#cx").onclick=closeModal;
+ if(edit)$("#dl").onclick=()=>{if(confirm("Delete this entry?")){tx=tx.filter(x=>x.id!==t.id);save();closeModal();render()}};
+ $("#sv").onclick=()=>{
+  const amt=parseFloat($("#fa").value.replace(/,/g,""));
+  if(!(amt>0)){alert("Enter an amount greater than 0.");return}
+  const rec={id:edit?t.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:f.type,amt,date:$("#fd").value||iso(new Date()),cat:$("#fc").value,emoji:$("#fe").value.trim()||catEmoji(f.type,$("#fc").value),desc:$("#fn").value.trim()||$("#fc").value};
+  if(edit)tx=tx.map(x=>x.id===t.id?rec:x);else tx.push(rec);
+  save();closeModal();render();
+ };
+ if(!edit)setTimeout(()=>$("#fa").focus(),50);
+}
+function closeModal(){$("#modal").classList.add("hidden")}
+$("#modal").onclick=e=>{if(e.target.id=="modal")closeModal()};
+
+/* ---------- Menu, export, backup ---------- */
+function openMenu(){
+ $("#sheet").innerHTML=`<h2>Menu</h2>
+ <button class="mb" id="mx">📊 Download Excel file<small>All entries plus a monthly summary</small></button>
+ <button class="mb" id="ms">📤 Send backup to wife / partner<small>Share a backup file on WhatsApp, Mail, etc.</small></button>
+ <button class="mb" id="mi">📥 Import a backup<small>Merges entries from a backup file. Nothing is overwritten.</small></button>
+ <button class="mb" id="mc" style="color:var(--r)">🗑️ Erase everything on this device</button>
+ <input id="file" type="file" accept=".json,application/json" class="hidden">
+ <div class="acts"><button id="cx">Close</button></div>`;
+ $("#modal").classList.remove("hidden");
+ $("#cx").onclick=closeModal;
+ $("#mx").onclick=()=>{exportXLSX();closeModal()};
+ $("#ms").onclick=()=>{shareBackup();closeModal()};
+ $("#mi").onclick=()=>$("#file").click();
+ $("#file").onchange=importBackup;
+ $("#mc").onclick=()=>{if(confirm("Erase ALL entries on this device? Download a backup first.")){tx=[];save();closeModal();render()}};
+}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportXLSX(){
+ const all=[...tx].sort((a,b)=>a.date.localeCompare(b.date));
+ const rows=all.map(t=>({Date:t.date,Type:t.type=="inc"?"Income":"Expense",Category:t.cat,Emoji:t.emoji,Description:t.desc,Amount:t.amt}));
+ const mm={};all.forEach(t=>{const k=t.date.slice(0,7);mm[k]=mm[k]||{Month:k,Income:0,Expense:0};t.type=="inc"?mm[k].Income+=t.amt:mm[k].Expense+=t.amt});
+ const sum=Object.values(mm).map(r=>({...r,Balance:r.Income-r.Expense}));
+ const name="expenses-"+iso(new Date());
+ if(!window.XLSX){ // offline fallback: CSV opens in Excel too
+  const csv=["Date,Type,Category,Emoji,Description,Amount"].concat(rows.map(r=>[r.Date,r.Type,r.Category,r.Emoji,'"'+r.Description.replace(/"/g,'""')+'"',r.Amount].join(","))).join("\n");
+  download(new Blob(["\ufeff"+csv],{type:"text/csv"}),name+".csv");return;
+ }
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Transactions");
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),"Monthly summary");
+ XLSX.writeFile(wb,name+".xlsx");
+}
+async function shareBackup(){
+ const name="expenses-backup-"+iso(new Date())+".json";
+ const blob=new Blob([JSON.stringify(tx)],{type:"application/json"});
+ const file=new File([blob],name,{type:"application/json"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Expense backup"})}catch(e){}return}
+ download(blob,name);
+}
+function importBackup(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const arr=JSON.parse(r.result);if(!Array.isArray(arr))throw 0;
+   const have=new Set(tx.map(x=>x.id));let n=0;
+   arr.forEach(x=>{if(x&&x.id&&x.date&&x.amt>0&&(x.type=="exp"||x.type=="inc")&&!have.has(x.id)){tx.push({id:String(x.id),type:x.type,amt:+x.amt,date:x.date,cat:x.cat||"Other",emoji:x.emoji||"📦",desc:x.desc||x.cat||"Other"});n++}});
+   save();closeModal();render();alert(n+" new entries added.");
+  }catch(err){alert("That file is not a valid backup.")}
+ };
+ r.readAsText(f);
+}
+
+/* ---------- Events ---------- */
+$("#fab").onclick=()=>openForm();
+$("#menuBtn").onclick=openMenu;
+$("#search").oninput=e=>{st.q=e.target.value;if(st.q.trim())st.tab="list";render()};
+$("#per").onclick=e=>{const b=e.target.closest("[data-p]");if(b){st.period=b.dataset.p;render()}};
+const shift=d=>{if(st.period=="all")return;st.anchor=new Date(st.anchor.getFullYear(),st.anchor.getMonth()+d*STEP[st.period],1);render()};
+$("#prev").onclick=()=>shift(-1);$("#next").onclick=()=>shift(1);
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){st.tab=b.dataset.t;render()}};
+$("#main").onclick=e=>{
+ const it=e.target.closest(".it");if(it){openForm(tx.find(x=>x.id===it.dataset.id));return}
+ const ct=e.target.closest("[data-ct]");if(ct){st.ct=ct.dataset.ct;render();return}
+ const lg=e.target.closest("[data-cat]");if(lg){st.q=lg.dataset.cat;$("#search").value=st.q;st.tab="list";render()}
+};
+render();
+</script>
+</body>
+</html>
