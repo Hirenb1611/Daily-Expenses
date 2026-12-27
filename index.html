@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#0f766e">
 <title>Daily Expense Tracker</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{--bg:#eef2f5;--card:#fff;--tx:#14212b;--mut:#6b7a86;--ac:#0f766e;--g:#0f9d58;--r:#d6453d;--bd:#dde4ea}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1519;--card:#172127;--tx:#e8eef2;--mut:#93a3ae;--ac:#2fb5a8;--g:#3ccf85;--r:#ff6f67;--bd:#26343c}}
@@ -83,8 +86,22 @@ main{padding:0 14px}
 <main id="main"></main>
 <button id="fab" aria-label="Add entry">+</button>
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="login" class="modal" style="z-index:30;align-items:center;background:var(--bg)"><div class="sheet" style="width:calc(100% - 32px);max-width:420px;margin:0 auto;border-radius:20px;max-height:none">
+<h2>💸 My Daily Expenses</h2>
+<p style="color:var(--mut);margin:0 0 12px">Sign in to keep your entries safe online and use them on any phone.</p>
+<div class="f hidden" id="lnm"><label>Your name</label><input id="ln" autocomplete="name"></div>
+<div class="f"><label>Email</label><input id="le" type="email" autocomplete="email"></div>
+<div class="f"><label>Password (6+ characters)</label><input id="lp" type="password" autocomplete="current-password"></div>
+<p id="lerr" class="r" style="margin:0 0 8px;font-size:14px"></p>
+<div class="acts"><button id="lgo" class="pri"></button></div>
+<button class="mb" id="lsw" style="text-align:center"></button>
+<button class="mb" id="lfg" style="text-align:center;color:var(--mut)">Forgot password?</button>
+</div></div>
 
 <script>
+/* ====== STEP: paste your Firebase config here (replace the PASTE_HERE values) ====== */
+const firebaseConfig={apiKey:"PASTE_HERE",authDomain:"PASTE_HERE",projectId:"PASTE_HERE",storageBucket:"PASTE_HERE",messagingSenderId:"PASTE_HERE",appId:"PASTE_HERE"};
+/* ================================================================================= */
 const KEY="expenseTracker.v1";
 const CAT={
  exp:[["Grocery","🛒"],["Milk & Dairy","🥛"],["Food & Dining","🍽️"],["Commute","🚌"],["Petrol","⛽"],["Bills","🧾"],["Rent / EMI","🏠"],["Charity","🙏"],["Health","💊"],["Shopping","🛍️"],["Education","📚"],["Entertainment","🎬"],["Other","📦"]],
@@ -98,8 +115,10 @@ const fmt=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const catEmoji=(ty,c)=>(CAT[ty].find(x=>x[0]===c)||["","📦"])[1];
 
-let tx=[];try{tx=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tx))}catch(e){}};
+let tx=[],uid=null,unsub=null,auth,db;
+const col=()=>db.collection("users").doc(uid).collection("tx");
+const put=r=>col().doc(r.id).set(r).catch(e=>alert("Could not save: "+e.message));
+const del=id=>col().doc(id).delete().catch(e=>alert("Could not delete: "+e.message));
 let st={anchor:new Date(),period:"month",q:"",tab:"list",ct:"exp"};
 const PER=[["month","Month"],["quarter","Quarter"],["half","6 Months"],["year","Year"],["all","All"]];
 const STEP={month:1,quarter:3,half:6,year:12};
@@ -213,13 +232,12 @@ function openForm(t){
   };
  };
  $("#cx").onclick=closeModal;
- if(edit)$("#dl").onclick=()=>{if(confirm("Delete this entry?")){tx=tx.filter(x=>x.id!==t.id);save();closeModal();render()}};
+ if(edit)$("#dl").onclick=()=>{if(confirm("Delete this entry?")){del(t.id);closeModal()}};
  $("#sv").onclick=()=>{
   const amt=parseFloat($("#fa").value.replace(/,/g,""));
   if(!(amt>0)){alert("Enter an amount greater than 0.");return}
   const rec={id:edit?t.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:f.type,amt,date:$("#fd").value||iso(new Date()),cat:$("#fc").value,emoji:$("#fe").value.trim()||catEmoji(f.type,$("#fc").value),desc:$("#fn").value.trim()||$("#fc").value};
-  if(edit)tx=tx.map(x=>x.id===t.id?rec:x);else tx.push(rec);
-  save();closeModal();render();
+  put(rec);closeModal();
  };
  if(!edit)setTimeout(()=>$("#fa").focus(),50);
 }
@@ -232,7 +250,8 @@ function openMenu(){
  <button class="mb" id="mx">📊 Download Excel file<small>All entries plus a monthly summary</small></button>
  <button class="mb" id="ms">📤 Send backup to wife / partner<small>Share a backup file on WhatsApp, Mail, etc.</small></button>
  <button class="mb" id="mi">📥 Import a backup<small>Merges entries from a backup file. Nothing is overwritten.</small></button>
- <button class="mb" id="mc" style="color:var(--r)">🗑️ Erase everything on this device</button>
+ <button class="mb" id="mo">🚪 Sign out<small>${esc(auth.currentUser.displayName||"")} ${esc(auth.currentUser.email||"")}</small></button>
+ <button class="mb" id="mc" style="color:var(--r)">🗑️ Erase all my entries</button>
  <input id="file" type="file" accept=".json,application/json" class="hidden">
  <div class="acts"><button id="cx">Close</button></div>`;
  $("#modal").classList.remove("hidden");
@@ -241,7 +260,12 @@ function openMenu(){
  $("#ms").onclick=()=>{shareBackup();closeModal()};
  $("#mi").onclick=()=>$("#file").click();
  $("#file").onchange=importBackup;
- $("#mc").onclick=()=>{if(confirm("Erase ALL entries on this device? Download a backup first.")){tx=[];save();closeModal();render()}};
+ $("#mo").onclick=()=>{closeModal();auth.signOut()};
+ $("#mc").onclick=async()=>{
+  if(!confirm("Erase ALL your entries? This cannot be undone."))return;
+  try{for(let i=0;i<tx.length;i+=400){const b=db.batch();tx.slice(i,i+400).forEach(x=>b.delete(col().doc(x.id)));await b.commit()}}catch(e){alert(e.message)}
+  closeModal();
+ };
 }
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function exportXLSX(){
@@ -273,8 +297,8 @@ function importBackup(e){
   try{
    const arr=JSON.parse(r.result);if(!Array.isArray(arr))throw 0;
    const have=new Set(tx.map(x=>x.id));let n=0;
-   arr.forEach(x=>{if(x&&x.id&&x.date&&x.amt>0&&(x.type=="exp"||x.type=="inc")&&!have.has(x.id)){tx.push({id:String(x.id),type:x.type,amt:+x.amt,date:x.date,cat:x.cat||"Other",emoji:x.emoji||"📦",desc:x.desc||x.cat||"Other"});n++}});
-   save();closeModal();render();alert(n+" new entries added.");
+   arr.forEach(x=>{if(x&&x.id&&x.date&&x.amt>0&&(x.type=="exp"||x.type=="inc")&&!have.has(x.id)){put({id:String(x.id),type:x.type,amt:+x.amt,date:x.date,cat:x.cat||"Other",emoji:x.emoji||"📦",desc:x.desc||x.cat||"Other"});n++}});
+   closeModal();alert(n+" new entries added.");
   }catch(err){alert("That file is not a valid backup.")}
  };
  r.readAsText(f);
@@ -293,6 +317,43 @@ $("#main").onclick=e=>{
  const ct=e.target.closest("[data-ct]");if(ct){st.ct=ct.dataset.ct;render();return}
  const lg=e.target.closest("[data-cat]");if(lg){st.q=lg.dataset.cat;$("#search").value=st.q;st.tab="list";render()}
 };
+/* ---------- Login + cloud sync ---------- */
+let mode="in";
+const MSG={"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with this email. Tap “Create an account”.","auth/email-already-in-use":"This email already has an account. Please sign in.","auth/weak-password":"Password must be at least 6 characters.","auth/invalid-email":"Enter a valid email address.","auth/network-request-failed":"No internet connection."};
+function authUI(){
+ $("#lnm").classList.toggle("hidden",mode=="in");
+ $("#lgo").textContent=mode=="in"?"Sign in":"Create account";
+ $("#lsw").textContent=mode=="in"?"New here? Create an account":"Already have an account? Sign in";
+ $("#lp").autocomplete=mode=="in"?"current-password":"new-password";
+}
+$("#lsw").onclick=()=>{mode=mode=="in"?"up":"in";$("#lerr").textContent="";authUI()};
+$("#lgo").onclick=async()=>{
+ if(!auth)return;
+ const e=$("#le").value.trim(),p=$("#lp").value;$("#lerr").textContent="";
+ try{
+  if(mode=="in")await auth.signInWithEmailAndPassword(e,p);
+  else{const c=await auth.createUserWithEmailAndPassword(e,p);await c.user.updateProfile({displayName:$("#ln").value.trim()})}
+ }catch(x){$("#lerr").textContent=MSG[x.code]||x.message}
+};
+$("#lfg").onclick=async()=>{
+ const e=$("#le").value.trim();if(!e){$("#lerr").textContent="Type your email first, then tap Forgot password.";return}
+ try{await auth.sendPasswordResetEmail(e);$("#lerr").textContent="Reset link sent. Check your email."}catch(x){$("#lerr").textContent=MSG[x.code]||x.message}
+};
+authUI();
+if(firebaseConfig.apiKey==="PASTE_HERE"){
+ $("#lerr").textContent="Setup needed: paste your Firebase config at the top of index.html.";
+}else{
+ firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
+ db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+ auth.onAuthStateChanged(u=>{
+  if(unsub){unsub();unsub=null}
+  if(u){
+   uid=u.uid;$("#login").classList.add("hidden");
+   try{const old=JSON.parse(localStorage.getItem(KEY)||"[]");old.forEach(r=>put(r));localStorage.removeItem(KEY)}catch(e){}
+   unsub=col().onSnapshot(s=>{tx=s.docs.map(d=>d.data());render()},e=>alert("Sync error: "+e.message));
+  }else{uid=null;tx=[];$("#login").classList.remove("hidden");render()}
+ });
+}
 render();
 </script>
 </body>
