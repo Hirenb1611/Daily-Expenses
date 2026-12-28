@@ -1,11 +1,3 @@
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{uid}/tx/{id} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-  }
-}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +11,7 @@ service cloud.firestore {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{--bg:#eef2f5;--card:#fff;--tx:#14212b;--mut:#6b7a86;--ac:#0f766e;--g:#0f9d58;--r:#d6453d;--bd:#dde4ea}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1519;--card:#172127;--tx:#e8eef2;--mut:#93a3ae;--ac:#2fb5a8;--g:#3ccf85;--r:#ff6f67;--bd:#26343c}}
+:root[data-theme="dark"]{--bg:#0e1519;--card:#172127;--tx:#e8eef2;--mut:#93a3ae;--ac:#2fb5a8;--g:#3ccf85;--r:#ff6f67;--bd:#26343c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
 button,input,select{font:inherit;color:inherit}
@@ -80,18 +72,47 @@ main{padding:0 14px}
 .acts .dng{color:var(--r)}
 .mb{display:block;width:100%;text-align:left;padding:14px 6px;border-bottom:1px solid var(--bd)}
 .mb small{display:block;color:var(--mut)}
+html{filter:brightness(var(--br,1))}
+body{zoom:var(--z,1)}
+.tl{display:flex;gap:6px}
+.ic.sm{width:36px;height:36px;font-size:15px;font-weight:700;padding:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:12px}
+.card small{color:var(--mut)}
+.ins{font-weight:600}
+.gh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.gh b{flex:1}
+.bar{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.lk{color:var(--ac);font-weight:600}
+.ga{display:flex;gap:18px;margin-top:8px}
+.ga button{color:var(--ac);font-weight:600}
+.nudge{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--ac);color:#fff;text-align:left;font-weight:600}
+.clk{font-size:13px;color:var(--mut);margin:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{padding:28px 14px 12px;text-align:center;color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips span{background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:6px 12px}
+.chips b{color:var(--tx)}
+.cred{margin-top:22px;min-height:44px}
+#brRow{display:flex;align-items:center;gap:10px;margin-top:8px}
+#brRow input{flex:1}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>💸 My Daily Expenses</h1><button id="menuBtn" class="ic" aria-label="Menu">⋯</button></div>
+  <div class="top"><h1>💸 Expenses</h1><div class="tl"><button id="fm" class="ic sm" aria-label="Smaller text">A−</button><button id="fp" class="ic sm" aria-label="Bigger text">A+</button><button id="thB" class="ic sm" aria-label="Dark or light mode">🌙</button><button id="brB" class="ic sm" aria-label="Brightness">🔆</button><button id="menuBtn" class="ic sm" aria-label="Menu">⋯</button></div></div>
+  <div id="clk" class="clk"></div>
+  <div id="brRow" class="hidden">🔅<input id="brS" type="range" min="0.5" max="1.2" step="0.05" value="1" aria-label="Brightness">🔆</div>
   <input id="search" type="search" placeholder="🔍 Search: milk, petrol, charity…">
   <div class="per" id="per"></div>
   <div class="nav" id="nav"><button id="prev" aria-label="Previous">‹</button><b id="lbl"></b><button id="next" aria-label="Next">›</button></div>
   <div class="sum"><div>Income<b class="g" id="sI"></b></div><div>Expense<b class="r" id="sE"></b></div><div>Balance<b id="sB"></b></div></div>
-  <div class="tabs"><button data-t="list" class="on">Transactions</button><button data-t="chart">Pie chart</button></div>
+  <div class="tabs"><button data-t="list" class="on">Transactions</button><button data-t="chart">Pie chart</button><button data-t="plan">🎯 Plan</button></div>
 </header>
 <main id="main"></main>
+<footer>
+  <div class="chips"><span>🔥 <b id="stS">0</b>-day streak</span><span>🧾 <b id="stN">0</b> entries</span><span>👥 <b id="stM">–</b> members</span><span>🟢 <b id="stO">–</b> online now</span></div>
+  <div class="cred" id="cred"></div>
+</footer>
 <button id="fab" aria-label="Add entry">+</button>
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
 <div id="login" class="modal" style="z-index:30;align-items:center;background:var(--bg)"><div class="sheet" style="width:calc(100% - 32px);max-width:420px;margin:0 auto;border-radius:20px;max-height:none">
@@ -110,6 +131,8 @@ main{padding:0 14px}
 /* ====== STEP: paste your Firebase config here (replace the PASTE_HERE values) ====== */
 const firebaseConfig={apiKey:"PASTE_HERE",authDomain:"PASTE_HERE",projectId:"PASTE_HERE",storageBucket:"PASTE_HERE",messagingSenderId:"PASTE_HERE",appId:"PASTE_HERE"};
 /* ================================================================================= */
+/* Footer credit line: change this text to your name or brand, e.g. "Created by Hiren · HB Apps" */
+const CREDIT="✨ Created by [your name or brand here]";
 const KEY="expenseTracker.v1";
 const CAT={
  exp:[["Grocery","🛒"],["Milk & Dairy","🥛"],["Food & Dining","🍽️"],["Commute","🚌"],["Petrol","⛽"],["Bills","🧾"],["Rent / EMI","🏠"],["Charity","🙏"],["Health","💊"],["Shopping","🛍️"],["Education","📚"],["Entertainment","🎬"],["Other","📦"]],
@@ -164,7 +187,11 @@ function render(){
  $("#sI").textContent=fmt(I);$("#sE").textContent=fmt(E);
  const B=$("#sB");B.textContent=fmt(I-E);B.className=I-E<0?"r":"g";
  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==st.tab));
- $("#main").innerHTML=st.tab=="list"?renderList(l,searching):renderChart(l);
+ $("#main").innerHTML=st.tab=="list"?(searching?"":nudge()+(st.period=="month"?planCard(false):""))+renderList(l,searching):st.tab=="chart"?renderChart(l):renderPlan();
+ const days=new Set(tx.map(t=>t.date));let n=0;const d=new Date();
+ if(!days.has(iso(d)))d.setDate(d.getDate()-1);
+ while(days.has(iso(d))){n++;d.setDate(d.getDate()-1)}
+ $("#stS").textContent=n;$("#stN").textContent=tx.length;
 }
 
 function renderList(l,searching){
@@ -189,6 +216,75 @@ function renderChart(l){
  rows.forEach((r,i)=>{const len=r[1]/tot*C;arcs+=`<circle cx="60" cy="60" r="40" fill="none" stroke="${COL[i%COL.length]}" stroke-width="22" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-cum}" transform="rotate(-90 60 60)"/>`;cum+=len});
  const leg=rows.map((r,i)=>`<button class="lg" data-cat="${esc(r[0])}"><i style="background:${COL[i%COL.length]}"></i><span>${catEmoji(st.ct,r[0])}</span><span>${esc(r[0])}</span><em>${(r[1]/tot*100).toFixed(1)}%</em><b>${fmt(r[1])}</b></button>`).join("");
  return seg+`<svg class="donut" viewBox="0 0 120 120">${arcs}<text x="60" y="57" text-anchor="middle" font-size="7" fill="var(--mut)">Total</text><text x="60" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="var(--tx)">${fmt(tot)}</text></svg>${leg}<p class="empty" style="padding:12px">Tap a category to see its entries.</p>`;
+}
+
+/* ---------- Plan: budget, insight, goals, reminder ---------- */
+const defS=()=>({budget:0,goals:[],remind:true,rt:"21:00"});
+let S=defS(),loaded=false,unsub2=null;
+const saveS=()=>db.collection("users").doc(uid).collection("settings").doc("main").set(S).catch(e=>alert("Could not save: "+e.message));
+function insight(){
+ const y=st.anchor.getFullYear(),m=st.anchor.getMonth(),now=new Date();
+ const cur=y==now.getFullYear()&&m==now.getMonth(),day=cur?now.getDate():31,p=new Date(y,m-1,1);
+ const sum=(yy,mm)=>tx.filter(t=>{if(t.type!="exp")return false;const d=new Date(t.date+"T00:00");return d.getFullYear()==yy&&d.getMonth()==mm&&d.getDate()<=day}).reduce((a,t)=>a+t.amt,0);
+ const a=sum(y,m),b=sum(p.getFullYear(),p.getMonth());
+ if(!a||!b)return"";
+ const pc=Math.round(Math.abs(a-b)/b*100),so=cur?" so far":"";
+ return pc==0?`➖ Same spending as last month${so}.`:a<b?`📉 You spent ${pc}% less than last month${so}. Great going!`:`📈 You spent ${pc}% more than last month${so}.`;
+}
+function planCard(full){
+ const ym=st.anchor.getFullYear()+"-"+pad(st.anchor.getMonth()+1);
+ const spent=tx.filter(t=>t.type=="exp"&&t.date.startsWith(ym)).reduce((a,t)=>a+t.amt,0);
+ const ins=insight();let h=ins?`<div class="card ins">${ins}</div>`:"";
+ if(S.budget>0){
+  const p=spent/S.budget*100,c=p>100?"var(--r)":p>=75?"#e2a114":"var(--g)";
+  h+=`<div class="card"><div class="gh"><b>💰 Monthly budget</b><button class="lk" data-a="bud">Edit</button></div><div class="bar"><i style="width:${Math.min(p,100)}%;background:${c}"></i></div><small>${fmt(spent)} of ${fmt(S.budget)} used (${Math.round(p)}%) · ${spent>S.budget?fmt(spent-S.budget)+" over":fmt(S.budget-spent)+" left"}</small></div>`;
+ }else if(full)h+=`<div class="card"><div class="gh"><b>💰 Monthly budget</b><button class="lk" data-a="bud">Set budget</button></div><small>Set a monthly limit and watch the bar fill as you spend.</small></div>`;
+ return h;
+}
+function nudge(){
+ if(!S.remind||!loaded)return"";
+ const n=new Date(),[h,m]=S.rt.split(":");
+ if(n.getHours()*60+n.getMinutes()<+h*60+ +m||tx.some(t=>t.date==iso(n)))return"";
+ return `<button class="nudge" data-a="add">🌙 Nothing logged today yet. Tap to add today’s expenses.</button>`;
+}
+function renderPlan(){
+ let h=planCard(true)+`<div class="dh"><span>🎯 Savings goals</span><button class="lk" data-a="ng">+ New goal</button></div>`;
+ h+=S.goals.length?S.goals.map(g=>{
+  const p=Math.min(100,g.saved/g.target*100);
+  return `<div class="card" style="margin-top:6px"><div class="gh"><span class="em" style="width:auto">${esc(g.emoji)}</span><b>${esc(g.name)}</b></div><div class="bar"><i style="width:${p}%"></i></div><small>${fmt(g.saved)} of ${fmt(g.target)} (${Math.round(p)}%)${p>=100?" 🎉 Goal reached!":""}</small><div class="ga"><button data-a="gadd" data-id="${g.id}">+ Add money</button><button data-a="gdel" data-id="${g.id}" style="color:var(--r)">Delete</button></div></div>`;
+ }).join(""):`<div class="empty" style="padding:24px">No goals yet. Try “🏍️ New bike” or “✈️ Holiday”.</div>`;
+ return h+`<div class="dh"><span>⏰ Daily reminder</span></div><button class="it" data-a="rem"><span class="em">🔔</span><span class="d"><b>Remind me at ${esc(S.rt)}</b><small>Calendar alarm and in-app nudge</small></span><b class="lk">Set</b></button>`;
+}
+function act(b){
+ const a=b.dataset.a,id=b.dataset.id,g=S.goals.find(x=>x.id==id);
+ if(a=="add")openForm();
+ else if(a=="bud"){const v=prompt("Monthly budget in ₹ (enter 0 to remove)",S.budget||"");if(v!==null){S.budget=Math.max(0,parseFloat(v)||0);saveS()}}
+ else if(a=="ng"){
+  const n=prompt("Goal name (start with an emoji if you like, e.g. 🏍️ New bike)");if(!n)return;
+  const t=parseFloat(prompt("Target amount in ₹"));if(!(t>0))return;
+  const re=/^\p{Extended_Pictographic}\uFE0F?\s*/u,m=n.match(re);
+  S.goals.push({id:Date.now().toString(36),name:n.replace(re,"").trim()||n,emoji:m?m[0].trim():"🎯",target:t,saved:0});saveS();
+ }
+ else if(a=="gadd"){const v=parseFloat(prompt("Amount to add to “"+g.name+"” in ₹ (use minus to withdraw)"));if(v){g.saved=Math.max(0,g.saved+v);saveS()}}
+ else if(a=="gdel"){if(confirm("Delete this goal?")){S.goals=S.goals.filter(x=>x.id!=id);saveS()}}
+ else if(a=="rem")openRemind();
+}
+function openRemind(){
+ $("#sheet").innerHTML=`<h2>⏰ Daily reminder</h2>
+ <div class="f"><label>Remind me at</label><input id="rt" type="time" value="${S.rt}"></div>
+ <label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input id="rn" type="checkbox" ${S.remind?"checked":""} style="width:20px;height:20px"> Show a nudge in the app if I haven’t logged anything today</label>
+ <button class="mb" id="rics">📅 Add a daily alarm to my phone calendar<small>Downloads a calendar file. Open it and tap “Add”. It repeats every day.</small></button>
+ <div class="acts"><button id="cx">Cancel</button><button id="rsv" class="pri">Save</button></div>`;
+ $("#modal").classList.remove("hidden");
+ $("#cx").onclick=closeModal;
+ $("#rsv").onclick=()=>{S.rt=$("#rt").value||"21:00";S.remind=$("#rn").checked;saveS();closeModal()};
+ $("#rics").onclick=()=>{
+  const [h,m]=($("#rt").value||"21:00").split(":"),d=new Date();
+  const dt=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+h+m+"00";
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Daily Expenses//EN","BEGIN:VEVENT","UID:daily-expense-reminder@"+location.host,"DTSTAMP:"+stamp,"DTSTART:"+dt,"DURATION:PT10M","RRULE:FREQ=DAILY","SUMMARY:💸 Log today's expenses","BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Log today's expenses","END:VALARM","END:VEVENT","END:VCALENDAR"];
+  download(new Blob([L.join("\r\n")],{type:"text/calendar"}),"expense-reminder.ics");
+ };
 }
 
 /* ---------- Add / edit ---------- */
@@ -321,10 +417,50 @@ const shift=d=>{if(st.period=="all")return;st.anchor=new Date(st.anchor.getFullY
 $("#prev").onclick=()=>shift(-1);$("#next").onclick=()=>shift(1);
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){st.tab=b.dataset.t;render()}};
 $("#main").onclick=e=>{
+ const ac=e.target.closest("[data-a]");if(ac){act(ac);return}
  const it=e.target.closest(".it");if(it){openForm(tx.find(x=>x.id===it.dataset.id));return}
  const ct=e.target.closest("[data-ct]");if(ct){st.ct=ct.dataset.ct;render();return}
  const lg=e.target.closest("[data-cat]");if(lg){st.q=lg.dataset.cat;$("#search").value=st.q;st.tab="list";render()}
 };
+/* ---------- Display settings: theme, text size, brightness ---------- */
+const P=(()=>{try{return JSON.parse(localStorage.getItem("prefs")||"{}")}catch(e){return{}}})();
+P.z=P.z||1;P.br=P.br||1;
+function applyPrefs(){
+ const r=document.documentElement;
+ r.dataset.theme=P.th||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
+ r.style.setProperty("--z",P.z);r.style.setProperty("--br",P.br);
+ $("#thB").textContent=r.dataset.theme=="dark"?"☀️":"🌙";
+ $("#brS").value=P.br;
+ try{localStorage.setItem("prefs",JSON.stringify(P))}catch(e){}
+}
+$("#fm").onclick=()=>{P.z=Math.max(.8,+(P.z-.1).toFixed(2));applyPrefs()};
+$("#fp").onclick=()=>{P.z=Math.min(1.6,+(P.z+.1).toFixed(2));applyPrefs()};
+$("#thB").onclick=()=>{P.th=document.documentElement.dataset.theme=="dark"?"light":"dark";applyPrefs()};
+$("#brB").onclick=()=>$("#brRow").classList.toggle("hidden");
+$("#brS").oninput=e=>{P.br=+e.target.value;applyPrefs()};
+applyPrefs();
+
+/* ---------- Clock, credit, live stats ---------- */
+let uname="",pt=null;
+function tick(){
+ const d=new Date();
+ $("#clk").textContent=(uname?"👋 Hi "+uname+" · ":"")+d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true});
+}
+setInterval(tick,15000);tick();
+$("#cred").textContent=CREDIT;
+function ping(){if(uid&&document.visibilityState=="visible")db.collection("presence").doc(uid).set({t:Date.now()}).catch(()=>{})}
+async function loadStats(){
+ try{
+  const[m,o]=await Promise.all([db.collection("members").get(),db.collection("presence").where("t",">",Date.now()-150000).get()]);
+  $("#stM").textContent=m.size;$("#stO").textContent=Math.max(o.size,1);
+ }catch(e){}
+}
+function startPresence(){
+ db.collection("members").doc(uid).set({ok:true},{merge:true}).catch(()=>{}).then(()=>{ping();loadStats()});
+ pt=setInterval(()=>{ping();loadStats()},60000);
+}
+function stopPresence(){clearInterval(pt);uname="";tick()}
+
 /* ---------- Login + cloud sync ---------- */
 let mode="in";
 const MSG={"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with this email. Tap “Create an account”.","auth/email-already-in-use":"This email already has an account. Please sign in.","auth/weak-password":"Password must be at least 6 characters.","auth/invalid-email":"Enter a valid email address.","auth/network-request-failed":"No internet connection."};
@@ -355,11 +491,15 @@ if(firebaseConfig.apiKey==="PASTE_HERE"){
  db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
  auth.onAuthStateChanged(u=>{
   if(unsub){unsub();unsub=null}
+  if(unsub2){unsub2();unsub2=null}
+  loaded=false;stopPresence();
   if(u){
    uid=u.uid;$("#login").classList.add("hidden");
+   uname=(u.displayName||u.email||"").split(/[ @]/)[0];tick();startPresence();
    try{const old=JSON.parse(localStorage.getItem(KEY)||"[]");old.forEach(r=>put(r));localStorage.removeItem(KEY)}catch(e){}
-   unsub=col().onSnapshot(s=>{tx=s.docs.map(d=>d.data());render()},e=>alert("Sync error: "+e.message));
-  }else{uid=null;tx=[];$("#login").classList.remove("hidden");render()}
+   unsub=col().onSnapshot(s=>{tx=s.docs.map(d=>d.data());loaded=true;render()},e=>alert("Sync error: "+e.message));
+   unsub2=db.collection("users").doc(uid).collection("settings").doc("main").onSnapshot(d=>{S=Object.assign(defS(),d.data()||{});render()},()=>{});
+  }else{uid=null;tx=[];S=defS();$("#login").classList.remove("hidden");render()}
  });
 }
 render();
