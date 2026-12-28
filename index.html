@@ -129,7 +129,15 @@ footer{padding:28px 14px 12px;text-align:center;color:var(--mut);font-size:13px}
 
 <script>
 /* ====== STEP: paste your Firebase config here (replace the PASTE_HERE values) ====== */
-const firebaseConfig={apiKey:"PASTE_HERE",authDomain:"PASTE_HERE",projectId:"PASTE_HERE",storageBucket:"PASTE_HERE",messagingSenderId:"PASTE_HERE",appId:"PASTE_HERE"};
+const firebaseConfig = {
+  apiKey: "AIzaSyBsYf3ZO3gCTA9GT5OXUMqu5dFeatNquPg",
+  authDomain: "daily-expenses-yoy.firebaseapp.com",
+  databaseURL: "https://daily-expenses-yoy-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "daily-expenses-yoy",
+  storageBucket: "daily-expenses-yoy.firebasestorage.app",
+  messagingSenderId: "352644208035",
+  appId: "1:352644208035:web:c9993ea24457a48b1d7616"
+};
 /* ================================================================================= */
 /* Footer credit line: change this text to your name or brand, e.g. "Created by Hiren · HB Apps" */
 const CREDIT="✨ Created by [your name or brand here]";
@@ -484,7 +492,7 @@ $("#lfg").onclick=async()=>{
  try{await auth.sendPasswordResetEmail(e);$("#lerr").textContent="Reset link sent. Check your email."}catch(x){$("#lerr").textContent=MSG[x.code]||x.message}
 };
 authUI();
-if(firebaseConfig.apiKey==="PASTE_HERE"){
+if(firebaseConfig.apiKey==="1:352644208035:web:c9993ea24457a48b1d7616"){
  $("#lerr").textContent="Setup needed: paste your Firebase config at the top of index.html.";
 }else{
  firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
