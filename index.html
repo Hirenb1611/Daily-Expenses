@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Daily Expense Tracker</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -32,6 +36,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .modal.kpo{padding-bottom:calc(312px + env(safe-area-inset-bottom,0px))}
 #fa.act{border-color:var(--ac)}
 .pv{color:var(--mut);font-size:13px;margin-top:4px}
+.plh{display:flex;gap:10px;align-items:center;width:100%;max-width:360px;margin-bottom:8px}
+.plh b{flex:1}
+.plh select{padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card)}
+#plc{width:100%;max-width:360px;border-radius:16px;touch-action:none}
+#plt{margin:8px 0;color:var(--mut);font-size:14px}
 .pill{padding:5px 11px;border:1px solid var(--bd);border-radius:99px;background:var(--card);font-size:13px;white-space:nowrap}
 .cmp .it{padding:5px 10px;margin-bottom:3px;gap:8px}
 .cmp .em{font-size:20px;width:28px}
@@ -137,6 +146,13 @@ footer{padding:28px 14px 12px;text-align:center;color:var(--mut);font-size:13px}
 </footer>
 <button id="fab" aria-label="Add entry">+</button>
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="play" class="hidden" style="position:fixed;inset:0;z-index:28;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 14px">
+ <div class="plh"><button id="plb" class="ic" aria-label="Back">‹</button><b>🪙 Coin Catch</b><select id="pls" aria-label="Music"><option>Off</option><option>Chill</option><option>Happy</option><option>Groove</option></select></div>
+ <div id="plt"></div>
+ <canvas id="plc" width="320" height="420"></canvas>
+ <button id="plg" class="pill" style="margin-top:12px;font-size:16px;padding:10px 22px">▶ Start</button>
+ <p style="color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0">Drag to move the basket. Catch 🪙, avoid 💣.<br>Pick a music style above. Swipe right to go back.</p>
+</div>
 <div id="kp" class="kp hidden"><div class="kph"><span>Amount</span><button id="kpx" aria-label="Close keypad">✕</button></div><div class="kg" id="kg"></div></div>
 <div id="login" class="modal" style="z-index:30;align-items:center;background:var(--bg)"><div class="sheet" style="width:calc(100% - 32px);max-width:420px;margin:0 auto;border-radius:20px;max-height:none">
 <h2>💸 My Daily Expenses</h2>
@@ -148,6 +164,7 @@ footer{padding:28px 14px 12px;text-align:center;color:var(--mut);font-size:13px}
 <div class="acts"><button id="lgo" class="pri"></button></div>
 <button class="mb" id="lsw" style="text-align:center"></button>
 <button class="mb" id="lfg" style="text-align:center;color:var(--mut)">Forgot password?</button>
+<p style="text-align:center;font-size:13px;margin:8px 0 0"><a href="privacy.html" style="color:var(--mut)">Privacy policy</a></p>
 </div></div>
 
 <script>
@@ -173,7 +190,7 @@ const COL=["#0f766e","#e0803a","#4f6bed","#d6453d","#8b5cf6","#e2b714","#2aa7d8"
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const fmt=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+const fmt=n=>{const c=S.cur||"₹";return c+Number(n).toLocaleString(c=="₹"?"en-IN":"en-US",{maximumFractionDigits:2})};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const catEmoji=(ty,c)=>(CAT[ty].find(x=>x[0]===c)||["","📦"])[1];
 
@@ -204,7 +221,7 @@ function label(){
 }
 function visible(){
  const q=st.q.trim().toLowerCase();let l;
- if(q)l=tx.filter(t=>(t.desc+" "+t.cat).toLowerCase().includes(q));
+ if(q)l=tx.filter(t=>(t.desc+" "+t.cat+" "+(t.note||"")).toLowerCase().includes(q));
  else{const[s,e]=range();l=tx.filter(t=>t.date>=s&&t.date<e)}
  return l.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
 }
@@ -240,7 +257,7 @@ function renderList(l,searching){
   const spent=groups[d].filter(t=>t.type=="exp").reduce((a,t)=>a+t.amt,0);
   const dt=new Date(d+"T00:00");
   h+=`<div class="dh"><span>${dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</span><span>${spent?"Spent "+fmt(spent):""}</span></div>`;
-  groups[d].forEach(t=>{h+=`<button class="it" data-id="${t.id}"><span class="em">${esc(t.emoji)}</span><span class="d"><b>${esc(t.desc)}</b><small>${esc(t.cat)}</small></span><b class="${t.type=="inc"?"g":"r"}">${t.type=="inc"?"+":"−"}${fmt(t.amt)}</b></button>`});
+  groups[d].forEach(t=>{h+=`<button class="it" data-id="${t.id}"><span class="em">${esc(t.emoji)}</span><span class="d"><b>${esc(t.desc)}</b><small>${esc(t.cat)}${t.acct&&t.acct!="Cash"?" · "+esc(t.acct):""}${t.note?" · "+esc(t.note):""}</small></span><b class="${t.type=="inc"?"g":"r"}">${t.type=="inc"?"+":"−"}${fmt(t.amt)}</b></button>`});
  }
  return h;
 }
@@ -257,7 +274,7 @@ function renderChart(l){
 }
 
 /* ---------- Plan: budget, insight, goals, reminder ---------- */
-const defS=()=>({budget:0,goals:[],remind:true,rt:"21:00"});
+const defS=()=>({budget:0,goals:[],remind:true,rt:"21:00",cur:"₹"});
 let S=defS(),loaded=false,unsub2=null;
 const saveS=()=>db.collection("users").doc(uid).collection("settings").doc("main").set(S).catch(e=>alert("Could not save: "+e.message));
 function insight(){
@@ -296,14 +313,14 @@ function renderPlan(){
 function act(b){
  const a=b.dataset.a,id=b.dataset.id,g=S.goals.find(x=>x.id==id);
  if(a=="add")openForm();
- else if(a=="bud"){const v=prompt("Monthly budget in ₹ (enter 0 to remove)",S.budget||"");if(v!==null){S.budget=Math.max(0,parseFloat(v)||0);saveS()}}
+ else if(a=="bud"){const v=prompt("Monthly budget (enter 0 to remove)",S.budget||"");if(v!==null){S.budget=Math.max(0,parseFloat(v)||0);saveS()}}
  else if(a=="ng"){
   const n=prompt("Goal name (start with an emoji if you like, e.g. 🏍️ New bike)");if(!n)return;
-  const t=parseFloat(prompt("Target amount in ₹"));if(!(t>0))return;
+  const t=parseFloat(prompt("Target amount"));if(!(t>0))return;
   const re=/^\p{Extended_Pictographic}\uFE0F?\s*/u,m=n.match(re);
   S.goals.push({id:Date.now().toString(36),name:n.replace(re,"").trim()||n,emoji:m?m[0].trim():"🎯",target:t,saved:0});saveS();
  }
- else if(a=="gadd"){const v=parseFloat(prompt("Amount to add to “"+g.name+"” in ₹ (use minus to withdraw)"));if(v){g.saved=Math.max(0,g.saved+v);saveS()}}
+ else if(a=="gadd"){const v=parseFloat(prompt("Amount to add to “"+g.name+"” (use minus to withdraw)"));if(v){g.saved=Math.max(0,g.saved+v);saveS()}}
  else if(a=="gdel"){if(confirm("Delete this goal?")){S.goals=S.goals.filter(x=>x.id!=id);saveS()}}
  else if(a=="rem")openRemind();
  else if(a=="cmp"){P.cmp=!P.cmp;applyPrefs()}
@@ -329,15 +346,20 @@ function openRemind(){
 /* ---------- Add / edit ---------- */
 function openForm(t){
  const edit=!!t;
- const f=t?{...t}:{type:"exp",date:iso(new Date()),cat:CAT.exp[0][0],emoji:CAT.exp[0][1],desc:"",amt:""};
+ const f=t?{...t}:{type:"exp",date:iso(new Date()),cat:CAT.exp[0][0],emoji:CAT.exp[0][1],desc:"",amt:"",acct:"Cash",note:""};
  let touched=edit;
+ const favs=edit?[]:[...new Map(tx.filter(x=>x.fav).map(x=>[x.type+x.desc,x])).values()].slice(0,12);
  $("#sheet").innerHTML=`<h2>${edit?"Edit entry":"Add entry"}</h2>
  <div class="seg"><button data-ty="exp">Expense</button><button data-ty="inc">Income</button></div>
- <div class="f"><label>Amount (₹)</label><input id="fa" inputmode="decimal" placeholder="Tap to enter amount" value="${f.amt}" autocomplete="off"><div id="fpv" class="pv"></div></div>
+ ${favs.length?'<div class="qe" id="fv">'+favs.map((x,i)=>`<button type="button" class="pill" data-fv="${i}">${esc(x.emoji)} ${esc(x.desc)}</button>`).join("")+"</div>":""}
+ <div class="f"><label>Amount (${S.cur.trim()})</label><input id="fa" inputmode="decimal" placeholder="Tap to enter amount" value="${f.amt}" autocomplete="off"><div id="fpv" class="pv"></div></div>
  <div class="f"><label>Date</label><input id="fd" type="date" value="${f.date}"></div>
  <div class="f"><label>Category</label><select id="fc"></select></div>
+ <div class="f"><label>Account</label><select id="fac">${["Cash","Bank","Card","UPI"].map(a=>`<option ${a==f.acct?"selected":""}>${a}</option>`).join("")}</select></div>
  <div class="f"><label>Emoji and description</label><div class="emrow"><input id="fe" class="emi" maxlength="8" value="${esc(f.emoji)}"><div class="sg"><input id="fn" autocomplete="off" placeholder="e.g. Milk, Petrol, Auto fare" value="${esc(f.desc)}"><div id="sug" class="sug hidden"></div></div></div></div>
  <div class="qe">${EMO.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join("")}</div>
+ <div class="f"><label>Note (optional)</label><input id="fo" value="${esc(f.note||"")}" placeholder="e.g. Bike service, 82,434 km"></div>
+ ${edit?'<div class="acts" style="margin-bottom:8px"><button id="cp">⧉ Copy</button><button id="bm">'+(f.fav?"★ Bookmarked":"☆ Bookmark")+"</button></div>":""}
  <div class="acts"><button id="cx">Cancel</button>${edit?'<button id="dl" class="dng">Delete</button>':""}<button id="sv" class="pri">Save</button></div>`;
  $("#modal").classList.remove("hidden");
  const sheet=$("#sheet");
@@ -355,6 +377,18 @@ function openForm(t){
  fa.oninput=()=>{fa.value=fa.value.replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−").replace(/[^0-9.+−×÷]/g,"");kpPreview()};
  fa.onclick=kpOpen;kpPreview();
  sheet.onfocusin=e=>{if(e.target.id!="fa")kpClose()};
+ sheet.querySelectorAll("[data-fv]").forEach(b=>b.onclick=()=>{
+  const x=favs[b.dataset.fv];touched=true;f.cat=x.cat;setType(x.type);
+  $("#fc").value=x.cat;$("#fe").value=x.emoji;$("#fn").value=x.desc;$("#fa").value=x.amt;$("#fac").value=x.acct||"Cash";$("#fo").value=x.note||"";kpPreview();
+ });
+ if(edit){
+  $("#bm").onclick=()=>{put({...t,fav:!t.fav});closeModal()};
+  $("#cp").onclick=()=>{
+   $("#sheet").innerHTML=`<h2>Copy entry</h2><button class="mb" id="c1">📅 Copy with today’s date</button><button class="mb" id="c2">🗓️ Copy with the original date (${t.date})</button><div class="acts"><button id="cx">Cancel</button></div>`;
+   const mk=d=>{put({...t,id:newId(),date:d,fav:false});closeModal()};
+   $("#c1").onclick=()=>mk(iso(new Date()));$("#c2").onclick=()=>mk(t.date);$("#cx").onclick=closeModal;
+  };
+ }
  $("#fc").onchange=e=>{f.cat=e.target.value;if(!touched)$("#fe").value=catEmoji(f.type,f.cat)};
  $("#fe").oninput=()=>touched=true;
  sheet.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{$("#fe").value=b.dataset.e;touched=true});
@@ -384,7 +418,7 @@ function openForm(t){
  $("#sv").onclick=()=>{
   const amt=calc($("#fa").value);
   if(!(amt>0)){alert("Enter an amount greater than 0.");return}
-  const rec={id:edit?t.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:f.type,amt,date:$("#fd").value||iso(new Date()),cat:$("#fc").value,emoji:$("#fe").value.trim()||catEmoji(f.type,$("#fc").value),desc:$("#fn").value.trim()||$("#fc").value};
+  const rec={id:edit?t.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:f.type,amt,date:$("#fd").value||iso(new Date()),cat:$("#fc").value,emoji:$("#fe").value.trim()||catEmoji(f.type,$("#fc").value),desc:$("#fn").value.trim()||$("#fc").value,acct:$("#fac").value,note:$("#fo").value.trim(),fav:edit?!!t.fav:false};
   put(rec);closeModal();
  };
  if(!edit)kpOpen();
@@ -438,6 +472,10 @@ function openMenu(){
  <button class="mb" id="mx">📊 Download Excel file<small>All entries plus a monthly summary</small></button>
  <button class="mb" id="ms">📤 Send backup to wife / partner<small>Share a backup file on WhatsApp, Mail, etc.</small></button>
  <button class="mb" id="mi">📥 Import a backup<small>Merges entries from a backup file. Nothing is overwritten.</small></button>
+ <button class="mb" id="mg">🎮 Play Coin Catch<small>Or swipe left anywhere on the main screen</small></button>
+ <button class="mb" id="mcur">💱 Currency<small>Currently ${esc((S.cur||"₹").trim())}</small></button>
+ <button class="mb" id="mpv">🔒 Privacy policy</button>
+ <button class="mb" id="mdel" style="color:var(--r)">⚠️ Delete my account<small>Removes your account and all entries for good</small></button>
  <button class="mb" id="mo">🚪 Sign out<small>${esc(auth.currentUser.displayName||"")} ${esc(auth.currentUser.email||"")}</small></button>
  <button class="mb" id="mc" style="color:var(--r)">🗑️ Erase all my entries</button>
  <input id="file" type="file" accept=".json,application/json" class="hidden">
@@ -449,6 +487,10 @@ function openMenu(){
  $("#mi").onclick=()=>$("#file").click();
  $("#file").onchange=importBackup;
  $("#mo").onclick=()=>{closeModal();auth.signOut()};
+ $("#mg").onclick=()=>{closeModal();openPlay()};
+ $("#mcur").onclick=openCur;
+ $("#mpv").onclick=()=>{location.href="privacy.html"};
+ $("#mdel").onclick=delAcct;
  $("#mc").onclick=async()=>{
   if(!confirm("Erase ALL your entries? This cannot be undone."))return;
   try{for(let i=0;i<tx.length;i+=400){const b=db.batch();tx.slice(i,i+400).forEach(x=>b.delete(col().doc(x.id)));await b.commit()}}catch(e){alert(e.message)}
@@ -531,6 +573,68 @@ $("#brB").onclick=()=>$("#brRow").classList.toggle("hidden");
 $("#brS").oninput=e=>{P.br=+e.target.value;applyPrefs()};
 applyPrefs();
 
+/* ---------- Currency, account deletion ---------- */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function openCur(){
+ const O=[["₹","Indian Rupee ₹"],["$","US Dollar $"],["€","Euro €"],["£","Pound £"],["¥","Yen / Yuan ¥"],["AED ","UAE Dirham"],["SAR ","Saudi Riyal"],["R$","Brazilian Real R$"],["₦","Naira ₦"],["₨","Rupee (PK/LK/NP) ₨"],["৳","Taka ৳"],["₱","Philippine Peso ₱"]];
+ $("#sheet").innerHTML=`<h2>💱 Currency</h2><div class="f"><select id="cs">${O.map(o=>`<option value="${o[0]}" ${o[0]==S.cur?"selected":""}>${o[1]}</option>`).join("")}</select></div><div class="acts"><button id="cx">Cancel</button><button id="csv" class="pri">Save</button></div>`;
+ $("#modal").classList.remove("hidden");$("#cx").onclick=closeModal;
+ $("#csv").onclick=()=>{S.cur=$("#cs").value;saveS();closeModal()};
+}
+async function delAcct(){
+ if(!confirm("Permanently delete your account and ALL your entries? This cannot be undone."))return;
+ const u=auth.currentUser,pw=prompt("Enter your password to confirm:");if(!pw)return;
+ try{
+  await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw));
+  for(let i=0;i<tx.length;i+=400){const b=db.batch();tx.slice(i,i+400).forEach(x=>b.delete(col().doc(x.id)));await b.commit()}
+  await Promise.all([db.collection("users").doc(uid).collection("settings").doc("main").delete(),db.collection("members").doc(uid).delete(),db.collection("presence").doc(uid).delete()].map(p=>p.catch(()=>{})));
+  await u.delete();closeModal();alert("Your account has been deleted.");
+ }catch(e){alert(e.code=="auth/wrong-password"||e.code=="auth/invalid-credential"?"Wrong password.":e.message)}
+}
+
+/* ---------- Swipe-left game: Coin Catch + built-in music ---------- */
+let ac=null,mt=null,ms=0,G=null,raf=0,best=0;
+try{best=+localStorage.getItem("cc_best")||0}catch(e){}
+const TR={Chill:{bpm:90,w:"triangle",n:[60,0,64,0,67,0,64,0,62,0,65,0,69,0,65,0]},Happy:{bpm:130,w:"square",n:[72,76,79,76,72,76,79,84,71,74,79,74,71,74,79,83]},Groove:{bpm:110,w:"sawtooth",n:[48,0,48,55,0,48,0,53,50,0,50,57,0,50,0,55]}};
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume()}catch(e){}}
+function beep(f,d,w,v){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function music(name){
+ clearInterval(mt);mt=null;if(!TR[name])return;audio();const t=TR[name];ms=0;
+ mt=setInterval(()=>{const n=t.n[ms++%t.n.length];if(n)beep(440*2**((n-69)/12),.2,t.w,.05)},30000/t.bpm);
+}
+const PL=()=>$("#play");
+function openPlay(){PL().classList.remove("hidden");$("#plt").textContent="Best "+best;idle()}
+function closePlay(){PL().classList.add("hidden");cancelAnimationFrame(raf);G=null;music("Off");$("#pls").value="Off"}
+function idle(){const c=$("#plc").getContext("2d");c.fillStyle="#10222b";c.fillRect(0,0,320,420);c.font="64px serif";c.textAlign="center";c.fillText("🧺",160,250);c.fillText("🪙",160,150)}
+function startG(){
+ audio();G={x:160,s:0,l:3,it:[],t:0};cancelAnimationFrame(raf);music($("#pls").value);
+ const c=$("#plc").getContext("2d");
+ const loop=()=>{
+  if(!G)return;G.t++;const sp=2+G.s/12;
+  if(G.t%Math.max(16,44-G.s)==0)G.it.push({x:24+Math.random()*272,y:-20,b:Math.random()<.22});
+  c.fillStyle="#10222b";c.fillRect(0,0,320,420);c.textAlign="center";c.font="30px serif";
+  for(const o of G.it){o.y+=sp;c.fillText(o.b?"💣":"🪙",o.x,o.y)}
+  c.font="44px serif";c.fillText("🧺",G.x,408);
+  G.it=G.it.filter(o=>{if(o.y>368&&o.y<415&&Math.abs(o.x-G.x)<38){if(o.b){G.l--;beep(120,.3,"sawtooth",.15)}else{G.s++;beep(880,.08,"square",.1)}return false}return o.y<440});
+  $("#plt").textContent="Score "+G.s+"   "+"❤️".repeat(Math.max(G.l,0))+"   Best "+best;
+  if(G.l<=0){best=Math.max(best,G.s);try{localStorage.setItem("cc_best",best)}catch(e){}c.fillStyle="#fff";c.font="bold 28px sans-serif";c.fillText("Game over: "+G.s,160,200);G=null;music("Off");$("#pls").value="Off";return}
+  raf=requestAnimationFrame(loop);
+ };
+ loop();
+}
+["pointermove","pointerdown"].forEach(ev=>$("#plc").addEventListener(ev,e=>{if(G){const r=e.target.getBoundingClientRect();G.x=Math.max(22,Math.min(298,(e.clientX-r.left)/r.width*320))}}));
+$("#plg").onclick=startG;$("#plb").onclick=closePlay;
+$("#pls").onchange=()=>{audio();music($("#pls").value)};
+let sx=0,sy=0;
+addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener("touchend",e=>{
+ const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy,hid=id=>$(id).classList.contains("hidden");
+ if(Math.abs(dy)>50)return;
+ if(dx<-90&&hid("#modal")&&hid("#login")&&hid("#play")&&!e.target.closest(".per,.qe,input")&&!document.body.classList.contains("srch"))openPlay();
+
+ else if(dx>90&&!hid("#play"))closePlay();
+},{passive:true});
+
 /* ---------- Clock, credit, live stats ---------- */
 let uname="",pt=null;
 function tick(){
@@ -593,6 +697,7 @@ if(firebaseConfig.apiKey==="1:352644208035:web:c9993ea24457a48b1d7616"){
   }else{uid=null;tx=[];S=defS();$("#login").classList.remove("hidden");render()}
  });
 }
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 window.__ready=1;
 render();
 </script>
