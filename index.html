@@ -41,6 +41,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .plh select{padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card)}
 #plc{width:100%;max-width:360px;border-radius:16px;touch-action:none}
 #plt{margin:8px 0;color:var(--mut);font-size:14px}
+[dir=rtl] .it,[dir=rtl] .mb,[dir=rtl] .lg,[dir=rtl] .card{text-align:right}
+.pill.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.g48{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;background:var(--bd);padding:8px;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.t{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;background:var(--card);color:var(--tx)}
 .pill{padding:5px 11px;border:1px solid var(--bd);border-radius:99px;background:var(--card);font-size:13px;white-space:nowrap}
 .cmp .it{padding:5px 10px;margin-bottom:3px;gap:8px}
 .cmp .em{font-size:20px;width:28px}
@@ -146,12 +150,14 @@ footer{padding:28px 14px 12px;text-align:center;color:var(--mut);font-size:13px}
 </footer>
 <button id="fab" aria-label="Add entry">+</button>
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
-<div id="play" class="hidden" style="position:fixed;inset:0;z-index:28;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 14px">
- <div class="plh"><button id="plb" class="ic" aria-label="Back">‹</button><b>🪙 Coin Catch</b><select id="pls" aria-label="Music"><option>Off</option><option>Chill</option><option>Happy</option><option>Groove</option></select></div>
+<div id="play" class="hidden" style="position:fixed;inset:0;z-index:28;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 14px;overflow-y:auto">
+ <div class="plh"><button id="plb" class="ic" aria-label="Back">‹</button><b>🎮 Play</b><select id="pls" aria-label="Music"><option>Happy</option><option>Chill</option><option>Groove</option><option>Off</option></select></div>
+ <div class="qe" style="justify-content:center;gap:8px;margin-bottom:6px"><button class="pill on" data-g="2048">🔢 2048</button><button class="pill" data-g="mem">🃏 Memory</button><button class="pill" data-g="catch">🪙 Catch</button></div>
  <div id="plt"></div>
- <canvas id="plc" width="320" height="420"></canvas>
- <button id="plg" class="pill" style="margin-top:12px;font-size:16px;padding:10px 22px">▶ Start</button>
- <p style="color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0">Drag to move the basket. Catch 🪙, avoid 💣.<br>Pick a music style above. Swipe right to go back.</p>
+ <div id="g48" class="hidden" style="width:100%;max-width:340px"><div id="g48b" class="g48"></div><button id="g48n" class="pill" style="margin:12px auto 0;display:block">New game</button></div>
+ <div id="gm" class="hidden" style="width:100%;max-width:340px"><div id="gmb" class="g48"></div><button id="gmn" class="pill" style="margin:12px auto 0;display:block">Shuffle again</button></div>
+ <div id="gc" class="hidden" style="width:100%;max-width:360px;text-align:center"><canvas id="plc" width="320" height="420"></canvas><button id="plg" class="pill" style="margin-top:12px;font-size:16px;padding:10px 22px">▶ Start</button></div>
+ <p style="color:var(--mut);font-size:13px;text-align:center;margin:14px 0 0">🔊 No sound? Switch off the silent switch on your phone and raise the volume.<br>Tap ‹ to go back.</p>
 </div>
 <div id="kp" class="kp hidden"><div class="kph"><span>Amount</span><button id="kpx" aria-label="Close keypad">✕</button></div><div class="kg" id="kg"></div></div>
 <div id="login" class="modal" style="z-index:30;align-items:center;background:var(--bg)"><div class="sheet" style="width:calc(100% - 32px);max-width:420px;margin:0 auto;border-radius:20px;max-height:none">
@@ -164,6 +170,7 @@ footer{padding:28px 14px 12px;text-align:center;color:var(--mut);font-size:13px}
 <div class="acts"><button id="lgo" class="pri"></button></div>
 <button class="mb" id="lsw" style="text-align:center"></button>
 <button class="mb" id="lfg" style="text-align:center;color:var(--mut)">Forgot password?</button>
+<div class="f" style="margin-top:10px"><select id="llg" aria-label="Language"></select></div>
 <p style="text-align:center;font-size:13px;margin:8px 0 0"><a href="privacy.html" style="color:var(--mut)">Privacy policy</a></p>
 </div></div>
 
@@ -213,7 +220,7 @@ function range(){
 }
 function label(){
  const y=st.anchor.getFullYear(),m=st.anchor.getMonth();
- if(st.period=="month")return st.anchor.toLocaleString("en-IN",{month:"long",year:"numeric"});
+ if(st.period=="month")return st.anchor.toLocaleString(LOC(),{month:"long",year:"numeric"});
  if(st.period=="quarter")return "Q"+(Math.floor(m/3)+1)+" "+y;
  if(st.period=="half")return (m<6?"Jan – Jun ":"Jul – Dec ")+y;
  if(st.period=="year")return String(y);
@@ -256,7 +263,7 @@ function renderList(l,searching){
  for(const d of Object.keys(groups)){
   const spent=groups[d].filter(t=>t.type=="exp").reduce((a,t)=>a+t.amt,0);
   const dt=new Date(d+"T00:00");
-  h+=`<div class="dh"><span>${dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</span><span>${spent?"Spent "+fmt(spent):""}</span></div>`;
+  h+=`<div class="dh"><span>${dt.toLocaleDateString(LOC(),{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</span><span>${spent?"Spent "+fmt(spent):""}</span></div>`;
   groups[d].forEach(t=>{h+=`<button class="it" data-id="${t.id}"><span class="em">${esc(t.emoji)}</span><span class="d"><b>${esc(t.desc)}</b><small>${esc(t.cat)}${t.acct&&t.acct!="Cash"?" · "+esc(t.acct):""}${t.note?" · "+esc(t.note):""}</small></span><b class="${t.type=="inc"?"g":"r"}">${t.type=="inc"?"+":"−"}${fmt(t.amt)}</b></button>`});
  }
  return h;
@@ -472,7 +479,8 @@ function openMenu(){
  <button class="mb" id="mx">📊 Download Excel file<small>All entries plus a monthly summary</small></button>
  <button class="mb" id="ms">📤 Send backup to wife / partner<small>Share a backup file on WhatsApp, Mail, etc.</small></button>
  <button class="mb" id="mi">📥 Import a backup<small>Merges entries from a backup file. Nothing is overwritten.</small></button>
- <button class="mb" id="mg">🎮 Play Coin Catch<small>Or swipe left anywhere on the main screen</small></button>
+ <button class="mb" id="mg">🎮 Play games<small>2048, Memory, Coin Catch · or swipe left on the main screen</small></button>
+ <button class="mb" id="mlg">🌐 Language<small>${(LG.find(x=>x[0]==P.lang)||["","English"])[1]}</small></button>
  <button class="mb" id="mcur">💱 Currency<small>Currently ${esc((S.cur||"₹").trim())}</small></button>
  <button class="mb" id="mpv">🔒 Privacy policy</button>
  <button class="mb" id="mdel" style="color:var(--r)">⚠️ Delete my account<small>Removes your account and all entries for good</small></button>
@@ -489,6 +497,7 @@ function openMenu(){
  $("#mo").onclick=()=>{closeModal();auth.signOut()};
  $("#mg").onclick=()=>{closeModal();openPlay()};
  $("#mcur").onclick=openCur;
+ $("#mlg").onclick=openLang;
  $("#mpv").onclick=()=>{location.href="privacy.html"};
  $("#mdel").onclick=delAcct;
  $("#mc").onclick=async()=>{
@@ -592,22 +601,75 @@ async function delAcct(){
  }catch(e){alert(e.code=="auth/wrong-password"||e.code=="auth/invalid-credential"?"Wrong password.":e.message)}
 }
 
-/* ---------- Swipe-left game: Coin Catch + built-in music ---------- */
-let ac=null,mt=null,ms=0,G=null,raf=0,best=0;
+/* ---------- Swipe-left games + built-in music ---------- */
+let ac=null,mt=null,ms=0,sil=null,G=null,raf=0,best=0,cur="2048",B=[],sc48=0,MC=null,px=0,py=0;
 try{best=+localStorage.getItem("cc_best")||0}catch(e){}
-const TR={Chill:{bpm:90,w:"triangle",n:[60,0,64,0,67,0,64,0,62,0,65,0,69,0,65,0]},Happy:{bpm:130,w:"square",n:[72,76,79,76,72,76,79,84,71,74,79,74,71,74,79,83]},Groove:{bpm:110,w:"sawtooth",n:[48,0,48,55,0,48,0,53,50,0,50,57,0,50,0,55]}};
-function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume()}catch(e){}}
+const TR={Chill:{bpm:92,w:"triangle",n:[60,0,64,0,67,0,64,0,62,0,65,0,69,0,65,0]},Happy:{bpm:128,w:"square",n:[72,76,79,76,72,76,79,84,71,74,79,74,71,74,79,83]},Groove:{bpm:110,w:"sawtooth",n:[48,0,48,55,0,48,0,53,50,0,50,57,0,50,0,55]}};
+function audio(){
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+ try{if(!sil){sil=new Audio("data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");sil.loop=true}const p=sil.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume()}catch(e){}
+}
 function beep(f,d,w,v){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 function music(name){
  clearInterval(mt);mt=null;if(!TR[name])return;audio();const t=TR[name];ms=0;
- mt=setInterval(()=>{const n=t.n[ms++%t.n.length];if(n)beep(440*2**((n-69)/12),.2,t.w,.05)},30000/t.bpm);
+ mt=setInterval(()=>{const n=t.n[ms++%t.n.length];if(n)beep(440*2**((n-69)/12),.22,t.w,.14)},30000/t.bpm);
 }
-const PL=()=>$("#play");
-function openPlay(){PL().classList.remove("hidden");$("#plt").textContent="Best "+best;idle()}
-function closePlay(){PL().classList.add("hidden");cancelAnimationFrame(raf);G=null;music("Off");$("#pls").value="Off"}
+const hid=id=>$(id).classList.contains("hidden");
+function openPlay(){$("#play").classList.remove("hidden");audio();showG(cur);music($("#pls").value)}
+function closePlay(){$("#play").classList.add("hidden");cancelAnimationFrame(raf);G=null;music("Off");if(sil)sil.pause()}
+function showG(g){
+ cur=g;cancelAnimationFrame(raf);G=null;
+ $("#gc").classList.toggle("hidden",g!="catch");$("#g48").classList.toggle("hidden",g!="2048");$("#gm").classList.toggle("hidden",g!="mem");
+ document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g==g));
+ if(g=="catch"){$("#plt").textContent="Best "+best;idle()}else if(g=="2048")new48();else newMem();
+}
+/* 2048 */
+function new48(){B=Array(16).fill(0);sc48=0;add48();add48();draw48()}
+function add48(){const e=B.map((v,i)=>v?-1:i).filter(i=>i>=0);if(e.length)B[e[Math.random()*e.length|0]]=Math.random()<.9?2:4}
+function mv48(d){
+ const old=B.join();
+ for(let k=0;k<4;k++){
+  const idx=[0,1,2,3].map(j=>d<2?k*4+j:j*4+k);if(d%2==1)idx.reverse();
+  const line=idx.map(i=>B[i]).filter(v=>v),out=[];
+  for(let i=0;i<line.length;i++){if(line[i]==line[i+1]){out.push(line[i]*2);sc48+=line[i]*2;i++}else out.push(line[i])}
+  while(out.length<4)out.push(0);
+  idx.forEach((ix,j)=>B[ix]=out[j]);
+ }
+ if(B.join()!=old){add48();beep(520,.08,"triangle",.2)}
+ draw48();
+}
+function draw48(){
+ $("#g48b").innerHTML=B.map(v=>`<div class="t" style="${v?`background:hsl(${175-Math.log2(v)*13},55%,${v>4?44:82}%);color:${v>4?"#fff":"#234"}`:""}">${v||""}</div>`).join("");
+ const dead=!B.includes(0)&&!B.some((v,i)=>(i%4<3&&v==B[i+1])||(i<12&&v==B[i+4]));
+ $("#plt").textContent="Score "+sc48+(dead?"  ·  Game over, tap New game":"");
+}
+$("#g48b").addEventListener("pointerdown",e=>{px=e.clientX;py=e.clientY});
+$("#g48b").addEventListener("pointerup",e=>{const dx=e.clientX-px,dy=e.clientY-py;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;mv48(Math.abs(dx)>Math.abs(dy)?(dx<0?0:1):(dy<0?2:3))});
+addEventListener("keydown",e=>{if(!hid("#play")&&cur=="2048"){const m={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3}[e.key];if(m!==undefined){e.preventDefault();mv48(m)}}});
+$("#g48n").onclick=new48;
+/* Memory */
+function newMem(){const e=["🪙","💵","💳","🏦","📈","🛒","⛽","🥛"];MC={c:[...e,...e].sort(()=>Math.random()-.5),o:[],m:new Set(),n:0,lock:false};drawMem()}
+function drawMem(){
+ $("#gmb").innerHTML=MC.c.map((e,i)=>`<button class="t" data-i="${i}" style="font-size:28px">${MC.m.has(i)||MC.o.includes(i)?e:"❓"}</button>`).join("");
+ $("#plt").textContent="Moves "+MC.n+(MC.m.size==16?"  ·  🎉 You won!":"");
+}
+$("#gmb").onclick=e=>{
+ const b=e.target.closest("[data-i]");if(!b||!MC||MC.lock)return;
+ const i=+b.dataset.i;if(MC.o.includes(i)||MC.m.has(i))return;
+ MC.o.push(i);beep(600,.07,"triangle",.2);
+ if(MC.o.length==2){
+  MC.n++;const[x,y]=MC.o;
+  if(MC.c[x]==MC.c[y]){MC.m.add(x);MC.m.add(y);MC.o=[];beep(900,.18,"square",.16)}
+  else{MC.lock=true;drawMem();setTimeout(()=>{MC.o=[];MC.lock=false;drawMem()},700);return}
+ }
+ drawMem();
+};
+$("#gmn").onclick=newMem;
+/* Coin Catch */
 function idle(){const c=$("#plc").getContext("2d");c.fillStyle="#10222b";c.fillRect(0,0,320,420);c.font="64px serif";c.textAlign="center";c.fillText("🧺",160,250);c.fillText("🪙",160,150)}
 function startG(){
- audio();G={x:160,s:0,l:3,it:[],t:0};cancelAnimationFrame(raf);music($("#pls").value);
+ audio();G={x:160,s:0,l:3,it:[],t:0};cancelAnimationFrame(raf);
  const c=$("#plc").getContext("2d");
  const loop=()=>{
   if(!G)return;G.t++;const sp=2+G.s/12;
@@ -615,31 +677,30 @@ function startG(){
   c.fillStyle="#10222b";c.fillRect(0,0,320,420);c.textAlign="center";c.font="30px serif";
   for(const o of G.it){o.y+=sp;c.fillText(o.b?"💣":"🪙",o.x,o.y)}
   c.font="44px serif";c.fillText("🧺",G.x,408);
-  G.it=G.it.filter(o=>{if(o.y>368&&o.y<415&&Math.abs(o.x-G.x)<38){if(o.b){G.l--;beep(120,.3,"sawtooth",.15)}else{G.s++;beep(880,.08,"square",.1)}return false}return o.y<440});
+  G.it=G.it.filter(o=>{if(o.y>368&&o.y<415&&Math.abs(o.x-G.x)<38){if(o.b){G.l--;beep(120,.3,"sawtooth",.25)}else{G.s++;beep(880,.09,"square",.18)}return false}return o.y<440});
   $("#plt").textContent="Score "+G.s+"   "+"❤️".repeat(Math.max(G.l,0))+"   Best "+best;
-  if(G.l<=0){best=Math.max(best,G.s);try{localStorage.setItem("cc_best",best)}catch(e){}c.fillStyle="#fff";c.font="bold 28px sans-serif";c.fillText("Game over: "+G.s,160,200);G=null;music("Off");$("#pls").value="Off";return}
+  if(G.l<=0){best=Math.max(best,G.s);try{localStorage.setItem("cc_best",best)}catch(e){}c.fillStyle="#fff";c.font="bold 28px sans-serif";c.fillText("Game over: "+G.s,160,200);G=null;return}
   raf=requestAnimationFrame(loop);
  };
  loop();
 }
 ["pointermove","pointerdown"].forEach(ev=>$("#plc").addEventListener(ev,e=>{if(G){const r=e.target.getBoundingClientRect();G.x=Math.max(22,Math.min(298,(e.clientX-r.left)/r.width*320))}}));
 $("#plg").onclick=startG;$("#plb").onclick=closePlay;
+$("#play").addEventListener("click",e=>{const g=e.target.closest("[data-g]");if(g)showG(g.dataset.g)});
 $("#pls").onchange=()=>{audio();music($("#pls").value)};
+/* swipe left on the main screen opens the games */
 let sx=0,sy=0;
 addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 addEventListener("touchend",e=>{
- const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy,hid=id=>$(id).classList.contains("hidden");
- if(Math.abs(dy)>50)return;
- if(dx<-90&&hid("#modal")&&hid("#login")&&hid("#play")&&!e.target.closest(".per,.qe,input")&&!document.body.classList.contains("srch"))openPlay();
-
- else if(dx>90&&!hid("#play"))closePlay();
+ const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+ if(dx<-90&&Math.abs(dy)<50&&hid("#modal")&&hid("#login")&&hid("#play")&&!e.target.closest(".per,.qe,input")&&!document.body.classList.contains("srch"))openPlay();
 },{passive:true});
 
 /* ---------- Clock, credit, live stats ---------- */
 let uname="",pt=null;
 function tick(){
  const d=new Date();
- $("#clk").textContent=(uname?"👋 Hi "+uname+" · ":"")+d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true});
+ $("#clk").textContent=(uname?"👋 Hi "+uname+" · ":"")+d.toLocaleDateString(LOC(),{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString(LOC(),{hour:"numeric",minute:"2-digit",hour12:true});
 }
 setInterval(tick,15000);tick();
 $("#cred").textContent=CREDIT;
@@ -655,6 +716,43 @@ function startPresence(){
  pt=setInterval(()=>{ping();loadStats()},60000);
 }
 function stopPresence(){clearInterval(pt);uname="";tick()}
+
+/* ---------- Languages ---------- */
+const LK=["Transactions","Pie chart","Plan","Month","Quarter","6 Months","Year","All","Income","Expense","Balance","Search: milk, petrol, charity…","Add entry","Edit entry","Amount","Date","Category","Account","Note (optional)","Emoji and description","Save","Cancel","Delete","Copy","Bookmark","Menu","Download Excel file","Send backup to wife / partner","Import a backup","Currency","Privacy policy","Sign out","Delete my account","Sign in","Create account","Email","Forgot password?","Your name","Monthly budget","Set budget","Savings goals","New goal","Add money","Daily reminder","Language","Close","Edit","Play games","members","online now","day streak","entries"];
+const LD={"hi":["लेन-देन","पाई चार्ट","योजना","महीना","तिमाही","6 महीने","साल","सभी","आय","खर्च","शेष","खोजें: दूध, पेट्रोल, दान…","प्रविष्टि जोड़ें","प्रविष्टि बदलें","राशि","तारीख","श्रेणी","खाता","नोट (वैकल्पिक)","इमोजी और विवरण","सहेजें","रद्द करें","हटाएँ","कॉपी","बुकमार्क","मेनू","एक्सेल फ़ाइल डाउनलोड करें","पत्नी / साथी को बैकअप भेजें","बैकअप इंपोर्ट करें","मुद्रा","गोपनीयता नीति","साइन आउट","मेरा खाता हटाएँ","साइन इन","खाता बनाएँ","ईमेल","पासवर्ड भूल गए?","आपका नाम","मासिक बजट","बजट सेट करें","बचत लक्ष्य","नया लक्ष्य","पैसे जोड़ें","दैनिक रिमाइंडर","भाषा","बंद करें","बदलें","गेम खेलें","सदस्य","अभी ऑनलाइन","दिन की स्ट्रीक","प्रविष्टियाँ"],"gu":["વ્યવહારો","પાઈ ચાર્ટ","યોજના","મહિનો","ત્રિમાસિક","6 મહિના","વર્ષ","બધા","આવક","ખર્ચ","બાકી","શોધો: દૂધ, પેટ્રોલ, દાન…","એન્ટ્રી ઉમેરો","એન્ટ્રી સુધારો","રકમ","તારીખ","શ્રેણી","ખાતું","નોંધ (વૈકલ્પિક)","ઇમોજી અને વર્ણન","સાચવો","રદ કરો","કાઢી નાખો","કૉપિ","બુકમાર્ક","મેનુ","એક્સેલ ફાઇલ ડાઉનલોડ કરો","પત્ની / સાથીને બેકઅપ મોકલો","બેકઅપ ઇમ્પોર્ટ કરો","ચલણ","ગોપનીયતા નીતિ","સાઇન આઉટ","મારું ખાતું કાઢી નાખો","સાઇન ઇન","ખાતું બનાવો","ઇમેઇલ","પાસવર્ડ ભૂલી ગયા?","તમારું નામ","માસિક બજેટ","બજેટ સેટ કરો","બચત લક્ષ્યો","નવું લક્ષ્ય","પૈસા ઉમેરો","દૈનિક રિમાઇન્ડર","ભાષા","બંધ કરો","સુધારો","ગેમ રમો","સભ્યો","હમણાં ઓનલાઇન","દિવસની સ્ટ્રીક","એન્ટ્રીઓ"],"es":["Transacciones","Gráfico circular","Plan","Mes","Trimestre","6 meses","Año","Todo","Ingreso","Gasto","Saldo","Buscar: leche, gasolina, donación…","Añadir movimiento","Editar movimiento","Importe","Fecha","Categoría","Cuenta","Nota (opcional)","Emoji y descripción","Guardar","Cancelar","Eliminar","Copiar","Favorito","Menú","Descargar archivo de Excel","Enviar copia de seguridad a mi pareja","Importar copia de seguridad","Moneda","Política de privacidad","Cerrar sesión","Eliminar mi cuenta","Iniciar sesión","Crear cuenta","Correo electrónico","¿Olvidaste tu contraseña?","Tu nombre","Presupuesto mensual","Definir presupuesto","Metas de ahorro","Nueva meta","Añadir dinero","Recordatorio diario","Idioma","Cerrar","Editar","Jugar","miembros","en línea ahora","días seguidos","movimientos"],"fr":["Transactions","Graphique","Plan","Mois","Trimestre","6 mois","Année","Tout","Revenu","Dépense","Solde","Rechercher : lait, essence, don…","Ajouter une opération","Modifier l’opération","Montant","Date","Catégorie","Compte","Note (facultatif)","Emoji et description","Enregistrer","Annuler","Supprimer","Copier","Favori","Menu","Télécharger le fichier Excel","Envoyer la sauvegarde à mon conjoint","Importer une sauvegarde","Devise","Politique de confidentialité","Se déconnecter","Supprimer mon compte","Se connecter","Créer un compte","E-mail","Mot de passe oublié ?","Votre nom","Budget mensuel","Définir le budget","Objectifs d’épargne","Nouvel objectif","Ajouter de l’argent","Rappel quotidien","Langue","Fermer","Modifier","Jouer","membres","en ligne","jours d’affilée","opérations"],"pt":["Transações","Gráfico de pizza","Plano","Mês","Trimestre","6 meses","Ano","Tudo","Receita","Despesa","Saldo","Buscar: leite, gasolina, doação…","Adicionar lançamento","Editar lançamento","Valor","Data","Categoria","Conta","Nota (opcional)","Emoji e descrição","Salvar","Cancelar","Excluir","Copiar","Favoritar","Menu","Baixar arquivo do Excel","Enviar backup para meu parceiro(a)","Importar backup","Moeda","Política de privacidade","Sair","Excluir minha conta","Entrar","Criar conta","E-mail","Esqueceu a senha?","Seu nome","Orçamento mensal","Definir orçamento","Metas de economia","Nova meta","Adicionar dinheiro","Lembrete diário","Idioma","Fechar","Editar","Jogar","membros","online agora","dias seguidos","lançamentos"],"ar":["المعاملات","مخطط دائري","الخطة","الشهر","الربع","6 أشهر","السنة","الكل","الدخل","المصروف","الرصيد","بحث: حليب، بنزين، تبرع…","إضافة معاملة","تعديل المعاملة","المبلغ","التاريخ","الفئة","الحساب","ملاحظة (اختياري)","الإيموجي والوصف","حفظ","إلغاء","حذف","نسخ","إضافة للمفضلة","القائمة","تنزيل ملف إكسل","إرسال نسخة احتياطية إلى الشريك","استيراد نسخة احتياطية","العملة","سياسة الخصوصية","تسجيل الخروج","حذف حسابي","تسجيل الدخول","إنشاء حساب","البريد الإلكتروني","هل نسيت كلمة المرور؟","اسمك","الميزانية الشهرية","تحديد الميزانية","أهداف الادخار","هدف جديد","إضافة مبلغ","تذكير يومي","اللغة","إغلاق","تعديل","العب","أعضاء","متصل الآن","أيام متتالية","معاملات"]};
+const LG=[["en","English"],["hi","हिन्दी"],["gu","ગુજરાતી"],["es","Español"],["fr","Français"],["pt","Português"],["ar","العربية"]];
+if(!P.lang){const c=(navigator.language||"en").slice(0,2);P.lang=LD[c]?c:"en"}
+document.documentElement.lang=P.lang;document.documentElement.dir=P.lang=="ar"?"rtl":"ltr";
+let TM=null;
+if(LD[P.lang]){TM={};LK.forEach((k,i)=>TM[k]=LD[P.lang][i])}
+function LOC(){return({hi:"hi-IN",gu:"gu-IN",es:"es",fr:"fr",pt:"pt",ar:"ar"})[P.lang]||"en-IN"}
+function trStr(v){
+ const m=v.match(/^([^\p{L}\p{N}]*)([\s\S]*?)(\s*)$/u);if(!m||!m[2])return null;
+ const core=m[2];let out=TM[core];
+ if(!out){const p=core.match(/^([^(]+?)(\s*\(.*\))$/);if(p&&TM[p[1]])out=TM[p[1]]+p[2]}
+ return out&&out!==core?m[1]+out+m[3]:null;
+}
+function trNode(n){
+ if(!TM)return;
+ if(n.nodeType==3){const o=trStr(n.nodeValue);if(o)n.nodeValue=o}
+ else if(n.nodeType==1){
+  if(n.tagName=="SCRIPT"||n.tagName=="STYLE")return;
+  for(const a of["placeholder","title","aria-label"]){const v=n.getAttribute(a);if(v){const o=trStr(v);if(o)n.setAttribute(a,o)}}
+  n.childNodes.forEach(trNode);
+ }
+}
+if(TM){
+ new MutationObserver(ms=>{for(const r of ms){if(r.type=="characterData")trNode(r.target);r.addedNodes.forEach(trNode)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ trNode(document.body);
+}
+function setLang(c){P.lang=c;applyPrefs();location.reload()}
+function openLang(){
+ $("#sheet").innerHTML=`<h2>🌐 Language</h2>${LG.map(x=>`<button class="mb" data-l="${x[0]}">${P.lang==x[0]?"✓ ":""}${x[1]}</button>`).join("")}<p style="color:var(--mut);font-size:13px">More languages are added regularly.</p><div class="acts"><button id="cx">Close</button></div>`;
+ $("#modal").classList.remove("hidden");$("#cx").onclick=closeModal;
+ $("#sheet").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+}
+$("#llg").innerHTML=LG.map(x=>`<option value="${x[0]}" ${P.lang==x[0]?"selected":""}>🌐 ${x[1]}</option>`).join("");
+$("#llg").onchange=e=>setLang(e.target.value);
 
 /* ---------- Login + cloud sync ---------- */
 let mode="in";
