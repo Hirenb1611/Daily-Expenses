@@ -471,7 +471,7 @@ $("#modal").onclick=e=>{if(e.target.id=="modal")closeModal()};
 function openMenu(){
  $("#sheet").innerHTML=`<h2>Menu</h2>
  <button class="mb" id="mx">📊 Download Excel file<small>All entries plus a monthly summary</small></button>
- <button class="mb" id="ms">📤 Send backup to wife / partner<small>Share a backup file on WhatsApp, Mail, etc.</small></button>
+ <button class="mb" id="ms">📤 Send backup<small>Share a backup file on WhatsApp, Mail, etc.</small></button>
  <button class="mb" id="mi">📥 Import a backup<small>Merges entries from a backup file. Nothing is overwritten.</small></button>
  <button class="mb" id="mlg">🌐 Language<small>${(LG.find(x=>x[0]==P.lang)||["","English"])[1]}</small></button>
  <button class="mb" id="mcur">💱 Currency<small>Currently ${esc((S.cur||"₹").trim())}</small></button>
