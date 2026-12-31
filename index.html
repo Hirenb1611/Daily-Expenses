@@ -14,7 +14,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#ffffff;--card:#fff;--tx:#14212b;--mut:#6b7a86;--ac:#0f766e;--g:#0f9d58;--r:#d6453d;--bd:#dde4ea}
+:root{--bg:#eef2f5;--card:#fff;--tx:#14212b;--mut:#6b7a86;--ac:#0f766e;--g:#0f9d58;--r:#d6453d;--bd:#dde4ea}
 :root[data-theme="dark"]{--bg:#0e1519;--card:#172127;--tx:#e8eef2;--mut:#93a3ae;--ac:#2fb5a8;--g:#3ccf85;--r:#ff6f67;--bd:#26343c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
@@ -42,14 +42,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #plc{width:100%;max-width:360px;border-radius:16px;touch-action:none}
 #plt{margin:8px 0;color:var(--mut);font-size:14px}
 [dir=rtl] .it,[dir=rtl] .mb,[dir=rtl] .lg,[dir=rtl] .card{text-align:right}
-.hg header{background:var(--hgv);color:#fff;border-radius:0 0 24px 24px;padding-bottom:16px}
-.hg header h1,.hg header .clk{color:#fff}
-.hg header .ic{background:#ffffff2e;border-color:#ffffff40;color:#fff}
-.hg::before{background:var(--hgv)}
-#srt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:8px 4px}
-.tb{width:46px;height:178px;border:3px solid var(--bd);border-radius:0 0 24px 24px;display:flex;flex-direction:column-reverse;align-items:center;padding:4px 0;gap:4px;cursor:pointer;transition:transform .12s}
-.tb.sel{border-color:var(--ac);transform:translateY(-10px)}
-.tb i{width:34px;height:34px;border-radius:50%;display:block}
+.cell{aspect-ratio:1;border-radius:10px;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:26px;padding:0;transition:transform .1s}
+.cell.sel{outline:3px solid var(--ac);transform:scale(1.07)}
+.cell:active{transform:scale(.94)}
+.gb8{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:100%}
+.gb5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%}
 .pill.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .g48{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;background:var(--bd);padding:8px;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
 .t{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;background:var(--card);color:var(--tx)}
@@ -88,7 +85,7 @@ main{padding:0 14px}
 .lg i{width:12px;height:12px;border-radius:4px;flex:none}
 .lg span:nth-child(3){flex:1}
 .lg em{font-style:normal;color:var(--mut);font-size:13px;width:48px;text-align:right}
-.seg{display:flex;background:var(--bd);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;margin-bottom:12px}
 .seg button{flex:1;padding:9px;border-radius:10px}
 .seg .on{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0002}
 #fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:60px;height:60px;border-radius:50%;background:var(--ac);color:#fff;font-size:34px;box-shadow:0 6px 18px #0f766e66;z-index:6}
@@ -122,7 +119,7 @@ body{zoom:var(--z,1)}
 .ins{font-weight:600}
 .gh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .gh b{flex:1}
-.bar{height:10px;border-radius:99px;background:var(--bd);overflow:hidden;margin-bottom:6px}
+.bar{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;margin-bottom:6px}
 .bar i{display:block;height:100%;background:var(--ac);border-radius:99px}
 .lk{color:var(--ac);font-weight:600}
 .ga{display:flex;gap:18px;margin-top:8px}
@@ -142,7 +139,7 @@ footer{padding:28px 14px 12px;text-align:center;color:var(--mut);font-size:13px}
 <header>
   <div class="top"><h1>💸 Expenses</h1><div class="tl"><button id="fm" class="ic sm" aria-label="Smaller text">A−</button><button id="fp" class="ic sm" aria-label="Bigger text">A+</button><button id="thB" class="ic sm" aria-label="Dark or light mode">🌙</button><button id="brB" class="ic sm" aria-label="Brightness">🔆</button><button id="menuBtn" class="ic sm" aria-label="Menu">⋯</button></div></div>
   <div id="clk" class="clk"></div>
-  <div id="brRow" class="hidden">🔅<input id="brS" type="range" min="0.5" max="1.2" step="0.05" value="1" aria-label="Brightness">🔆<button id="fitB" class="pill">Fit to screen</button><button id="cmpB" class="pill">Compact list</button><button id="hgB" class="pill">🎨 Theme</button></div>
+  <div id="brRow" class="hidden">🔅<input id="brS" type="range" min="0.5" max="1.2" step="0.05" value="1" aria-label="Brightness">🔆<button id="fitB" class="pill">Fit to screen</button><button id="cmpB" class="pill">Compact list</button></div>
 </header>
 <div id="bar"><input id="search" type="search" placeholder="🔍 Search: milk, petrol, charity…"><span id="bal" class="balchip"></span></div>
 <div class="hd2">
@@ -160,13 +157,12 @@ footer{padding:28px 14px 12px;text-align:center;color:var(--mut);font-size:13px}
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
 <div id="play" class="hidden" style="position:fixed;inset:0;z-index:28;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 14px;overflow-y:auto">
  <div class="plh"><button id="plb" class="ic" aria-label="Back">‹</button><b>🎮 Play</b><select id="pls" aria-label="Music"><option>Lo-fi Chill</option><option>Happy Pop</option><option>Night Groove</option><option>Calm Keys</option><option>Off</option></select></div>
- <div class="qe" style="justify-content:center;gap:8px;margin-bottom:6px"><button class="pill on" data-g="blk">🧱 Block Blast</button><button class="pill" data-g="sort">🧪 Color Sort</button></div>
+ <div class="qe" style="justify-content:center;gap:8px;margin-bottom:6px"><button class="pill on" data-g="mat">🍓 Fruit Match</button><button class="pill" data-g="mrg">🪙 Merge Money</button></div>
  <div id="plt"></div>
  <button id="nxt" class="pill hidden" style="margin:4px 0 8px;font-size:16px;padding:9px 20px"></button>
- <div id="gb" class="hidden" style="width:100%;max-width:360px"><div id="bgr" class="g48" style="grid-template-columns:repeat(8,1fr);gap:3px;padding:6px"></div><div id="bpc" style="display:flex;justify-content:space-around;align-items:center;margin-top:12px;min-height:96px;touch-action:none"></div></div>
- <div id="gs" class="hidden" style="width:100%;max-width:360px"><div id="srt"></div><div class="qe" style="justify-content:center;gap:10px;margin-top:14px"><button id="sun" class="pill">↶ Undo</button><button id="sre" class="pill">⟳ Restart</button></div></div>
+ <div id="gma" class="hidden" style="width:100%;max-width:360px"><div id="mtg" class="gb8"></div><p style="color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0">Tap a fruit, then a neighbour to swap. Match 3 or more!</p></div>
+ <div id="gmg" class="hidden" style="width:100%;max-width:360px"><div id="mgg" class="gb5"></div><button id="mga" class="pill" style="margin:14px auto 0;display:block;font-size:16px;padding:10px 22px">➕ New coin</button><p style="color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0">Tap two identical items to merge them. Tap an empty square to move.</p></div>
  <p style="color:var(--mut);font-size:13px;text-align:center;margin:14px 0 0">🔊 No sound? Switch off the silent switch and raise the volume.<br>Tap ‹ to go back.</p>
- <div id="gh" style="position:fixed;display:none;pointer-events:none;z-index:40;opacity:.92"></div>
 </div>
 <div id="kp" class="kp hidden"><div class="kph"><span>Amount</span><button id="kpx" aria-label="Close keypad">✕</button></div><div class="kg" id="kg"></div></div>
 <div id="login" class="modal" style="z-index:30;align-items:center;background:var(--bg)"><div class="sheet" style="width:calc(100% - 32px);max-width:420px;margin:0 auto;border-radius:20px;max-height:none">
@@ -488,8 +484,7 @@ function openMenu(){
  <button class="mb" id="mx">📊 Download Excel file<small>All entries plus a monthly summary</small></button>
  <button class="mb" id="ms">📤 Send backup to wife / partner<small>Share a backup file on WhatsApp, Mail, etc.</small></button>
  <button class="mb" id="mi">📥 Import a backup<small>Merges entries from a backup file. Nothing is overwritten.</small></button>
- <button class="mb" id="mg">🎮 Play games<small>Block Blast, Color Sort · or swipe left on the main screen</small></button>
- <button class="mb" id="mth">🎨 Header theme<small>Gradient colour for the top header</small></button>
+ <button class="mb" id="mg">🎮 Play games<small>Fruit Match, Merge Money · or swipe left on the main screen</small></button>
  <button class="mb" id="mlg">🌐 Language<small>${(LG.find(x=>x[0]==P.lang)||["","English"])[1]}</small></button>
  <button class="mb" id="mcur">💱 Currency<small>Currently ${esc((S.cur||"₹").trim())}</small></button>
  <button class="mb" id="mpv">🔒 Privacy policy</button>
@@ -508,7 +503,6 @@ function openMenu(){
  $("#mg").onclick=()=>{closeModal();openPlay()};
  $("#mcur").onclick=openCur;
  $("#mlg").onclick=openLang;
- $("#mth").onclick=openTheme;
  $("#mpv").onclick=()=>{location.href="privacy.html"};
  $("#mdel").onclick=delAcct;
  $("#mc").onclick=async()=>{
@@ -569,18 +563,14 @@ $("#main").onclick=e=>{
  const lg=e.target.closest("[data-cat]");if(lg){st.q=lg.dataset.cat;$("#search").value=st.q;st.tab="list";render()}
 };
 /* ---------- Display settings: theme, text size, brightness ---------- */
-const HG=[["None",""],["Ocean","linear-gradient(135deg,#0f766e,#2563eb)"],["Sunset","linear-gradient(135deg,#f97316,#db2777)"],["Aurora","linear-gradient(135deg,#10b981,#6366f1)"],["Royal","linear-gradient(135deg,#7c3aed,#2563eb)"],["Rose","linear-gradient(135deg,#fb7185,#f59e0b)"],["Forest","linear-gradient(135deg,#166534,#65a30d)"],["Midnight","linear-gradient(135deg,#0f172a,#334155)"],["Candy","linear-gradient(135deg,#ec4899,#8b5cf6)"]];
 const P=(()=>{try{return JSON.parse(localStorage.getItem("prefs")||"{}")}catch(e){return{}}})();
 const fitZ=()=>Math.min(1.3,Math.max(.85,+(innerWidth/390).toFixed(2)));
 if(!P.z)P.z=fitZ();
 P.br=P.br||1;
-if(P.hg===undefined)P.hg=1;
 function applyPrefs(){
  const r=document.documentElement;
  r.dataset.theme=P.th||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
  r.style.setProperty("--z",P.z);r.style.setProperty("--br",P.br);
- const g=P.hg==99&&P.hc?`linear-gradient(135deg,${P.hc[0]},${P.hc[1]})`:(HG[P.hg]||HG[0])[1];
- r.style.setProperty("--hgv",g||"none");document.body.classList.toggle("hg",!!g);
  $("#thB").textContent=r.dataset.theme=="dark"?"☀️":"🌙";
  $("#brS").value=P.br;
  document.body.classList.toggle("cmp",!!P.cmp);
@@ -593,7 +583,6 @@ $("#fp").onclick=()=>{P.z=Math.min(1.6,+(P.z+.1).toFixed(2));applyPrefs()};
 $("#thB").onclick=()=>{P.th=document.documentElement.dataset.theme=="dark"?"light":"dark";applyPrefs()};
 $("#fitB").onclick=()=>{P.z=fitZ();applyPrefs()};
 $("#cmpB").onclick=()=>{P.cmp=!P.cmp;applyPrefs()};
-$("#hgB").onclick=()=>openTheme();
 $("#brB").onclick=()=>$("#brRow").classList.toggle("hidden");
 $("#brS").oninput=e=>{P.br=+e.target.value;applyPrefs()};
 applyPrefs();
@@ -605,13 +594,6 @@ function openCur(){
  $("#sheet").innerHTML=`<h2>💱 Currency</h2><div class="f"><select id="cs">${O.map(o=>`<option value="${o[0]}" ${o[0]==S.cur?"selected":""}>${o[1]}</option>`).join("")}</select></div><div class="acts"><button id="cx">Cancel</button><button id="csv" class="pri">Save</button></div>`;
  $("#modal").classList.remove("hidden");$("#cx").onclick=closeModal;
  $("#csv").onclick=()=>{S.cur=$("#cs").value;saveS();closeModal()};
-}
-function openTheme(){
- const hc=P.hc||["#0f766e","#2563eb"];
- $("#sheet").innerHTML=`<h2>🎨 Header theme</h2><p style="color:var(--mut);font-size:13px;margin:0 0 10px">Pick a colour for the top header. The rest of the app stays clean and white.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${HG.map((g,i)=>`<button class="mb" data-h="${i}" style="border:${P.hg==i?"3px solid var(--ac)":"1px solid var(--bd)"};border-radius:14px;padding:0;height:64px;background:${g[1]||"var(--card)"};color:${g[1]?"#fff":"var(--tx)"};text-align:center;font-weight:600">${g[0]}</button>`).join("")}</div><div class="f" style="margin-top:14px"><label>Custom gradient</label><div style="display:flex;gap:10px;align-items:center"><input id="hc1" type="color" value="${hc[0]}"><input id="hc2" type="color" value="${hc[1]}"><button id="hca" class="pill">Apply</button></div></div><div class="acts"><button id="cx">Close</button></div>`;
- $("#modal").classList.remove("hidden");$("#cx").onclick=closeModal;
- $("#sheet").querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{P.hg=+b.dataset.h;applyPrefs();openTheme()});
- $("#hca").onclick=()=>{P.hc=[$("#hc1").value,$("#hc2").value];P.hg=99;applyPrefs();openTheme()};
 }
 async function delAcct(){
  if(!confirm("Permanently delete your account and ALL your entries? This cannot be undone."))return;
@@ -625,10 +607,11 @@ async function delAcct(){
 }
 
 /* ---------- Swipe-left games + music ---------- */
-let ac=null,mt=null,ms=0,sil=null,ext=null,cur="blk",dr=null;
-let BG=[],BP=[],bs=0,bl=1,ST=[],ss=-1,sh=[],sl2=1,smv=0;
-try{bl=+localStorage.getItem("g_bl")||1;sl2=+localStorage.getItem("g_sl")||1}catch(e){}
+let ac=null,mt=null,ms=0,sil=null,ext=null,cur="mat";
+let M=[],msel=-1,mmv=0,msc=0,ml=1,mbusy=false,MG=[],mgs=-1,mgl=1,mgmade=0;
+try{ml=+localStorage.getItem("g_ml")||1;mgl=+localStorage.getItem("g_mg")||1}catch(e){}
 const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const sleep=t=>new Promise(r=>setTimeout(r,t));
 const TR={
  "Lo-fi Chill":{bpm:82,w:"triangle",l:[64,0,67,0,71,0,69,0,64,0,67,0,62,0,65,0],b:[40,0,0,0,47,0,0,0,45,0,0,0,43,0,0,0],h:0},
  "Happy Pop":{bpm:124,w:"square",l:[72,76,79,76,72,76,79,84,71,74,79,74,71,74,79,83],b:[48,0,55,0,48,0,55,0,43,0,50,0,43,0,50,0],h:1},
@@ -651,97 +634,93 @@ function music(name){
 ["track1","track2","track3"].forEach(n=>fetch("music/"+n+".mp3",{method:"HEAD"}).then(r=>{if(r.ok){const o=document.createElement("option");o.value="music/"+n+".mp3";o.textContent="🎵 Track "+n.slice(-1);$("#pls").appendChild(o)}}).catch(()=>{}));
 const hid=id=>$(id).classList.contains("hidden");
 function openPlay(){$("#play").classList.remove("hidden");audio();showG(cur);music($("#pls").value)}
-function closePlay(){$("#play").classList.add("hidden");dr=null;$("#gh").style.display="none";music("Off");if(sil)sil.pause()}
+function closePlay(){$("#play").classList.add("hidden");music("Off");if(sil)sil.pause()}
 function showG(g){
  cur=g;$("#nxt").classList.add("hidden");
- $("#gb").classList.toggle("hidden",g!="blk");$("#gs").classList.toggle("hidden",g!="sort");
+ $("#gma").classList.toggle("hidden",g!="mat");$("#gmg").classList.toggle("hidden",g!="mrg");
  document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g==g));
- if(g=="blk")newBlk();else newSort();
+ if(g=="mat")newMat();else newMrg();
 }
 function stageEnd(m){
  const b=$("#nxt");b.dataset.m=m;b.textContent=m=="next"?"▶ Next stage":"↻ Retry stage";b.classList.remove("hidden");
  if(m=="next"){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16,"square",.2),i*130));$("#plt").textContent="🎉 Stage complete!"}
- else{beep(150,.4,"sawtooth",.25);$("#plt").textContent="No space left. Try again!"}
+ else{beep(150,.4,"sawtooth",.25);$("#plt").textContent="Out of moves. Try again!"}
 }
 $("#nxt").onclick=()=>{
  const m=$("#nxt").dataset.m;$("#nxt").classList.add("hidden");
- if(cur=="blk"){if(m=="next"){bl++;sv("g_bl",bl)}newBlk()}else{if(m=="next"){sl2++;sv("g_sl",sl2)}newSort()}
+ if(cur=="mat"){if(m=="next"){ml++;sv("g_ml",ml)}newMat()}else{if(m=="next"){mgl++;sv("g_mg",mgl)}newMrg()}
 };
-/* ---- Block Blast: drag pieces, clear full rows and columns ---- */
-const SH=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]]];
-const BC=["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7","#ec4899","#14b8a6"];
-const btar=()=>200+bl*200;
-function mkP(){const pool=SH.slice(0,Math.min(SH.length,8+bl*2)),sp=pool[Math.random()*pool.length|0];return{s:sp,col:BC[Math.random()*BC.length|0],w:Math.max(...sp.map(x=>x[1]))+1,h:Math.max(...sp.map(x=>x[0]))+1}}
-const pcH=(p,cs,g)=>{let h=`<div style="display:grid;grid-template-columns:repeat(${p.w},${cs}px);gap:${g}px">`;for(let r=0;r<p.h;r++)for(let c=0;c<p.w;c++)h+=`<i style="width:${cs}px;height:${cs}px;border-radius:4px;display:block;${p.s.some(x=>x[0]==r&&x[1]==c)?"background:"+p.col:""}"></i>`;return h+"</div>"};
-const BCELL=()=>{const W=$("#bgr").getBoundingClientRect().width;return W>60?(W-12-21)/8:36};
-const fits=(p,r,c)=>p.s.every(([y,x])=>{const rr=r+y,cc=c+x;return rr>=0&&rr<8&&cc>=0&&cc<8&&!BG[rr*8+cc]});
-const canAny=()=>BP.some(p=>p&&[...Array(64).keys()].some(i=>fits(p,i>>3,i&7)));
-function newBlk(){BG=Array(64).fill(null);bs=0;BP=[mkP(),mkP(),mkP()];drawGrid();drawTray();info()}
-function info(){$("#plt").textContent="Stage "+bl+"   ·   "+bs+" / "+btar()}
-function drawGrid(pv,pc){$("#bgr").innerHTML=BG.map((c,i)=>`<div style="aspect-ratio:1;border-radius:4px;background:${c||(pv&&pv.has(i)?pc+"88":"var(--card)")}"></div>`).join("")}
-function drawTray(){$("#bpc").innerHTML=BP.map((p,i)=>p?`<div class="pc" data-i="${i}" style="padding:10px">${pcH(p,22,2)}</div>`:`<div style="width:70px"></div>`).join("")}
-function dpos(e){
- const p=BP[dr.i],cs=BCELL(),g=$("#bgr").getBoundingClientRect(),gh=$("#gh");
- const x=e.clientX-p.w*(cs+3)/2,y=e.clientY-p.h*(cs+3)-48;
- gh.style.left=x+"px";gh.style.top=y+"px";
- dr.c=Math.round((x-g.left-6)/(cs+3));dr.r=Math.round((y-g.top-6)/(cs+3));dr.ok=fits(p,dr.r,dr.c);
- drawGrid(dr.ok?new Set(p.s.map(([a,b])=>(dr.r+a)*8+dr.c+b)):null,p.col);
-}
-function place(i,r,c){
- const p=BP[i];p.s.forEach(([a,b])=>BG[(r+a)*8+c+b]=p.col);BP[i]=null;
- const rows=[],cols=[],K=[...Array(8).keys()];
- for(let k=0;k<8;k++){if(K.every(j=>BG[k*8+j]))rows.push(k);if(K.every(j=>BG[j*8+k]))cols.push(k)}
- rows.forEach(k=>K.forEach(j=>BG[k*8+j]=null));cols.forEach(k=>K.forEach(j=>BG[j*8+k]=null));
- const n=rows.length+cols.length;bs+=p.s.length+n*n*10;
- beep(n?900:420,n?.18:.06,n?"square":"triangle",.2);
- if(!BP.some(x=>x))BP=[mkP(),mkP(),mkP()];
- drawGrid();drawTray();info();
- if(bs>=btar())stageEnd("next");else if(!canAny())stageEnd("retry");
-}
-function endDrag(ok){
- if(!dr)return;const d=dr;dr=null;$("#gh").style.display="none";
- if(ok&&d.ok)place(d.i,d.r,d.c);else{drawGrid();drawTray()}
-}
-$("#bpc").addEventListener("pointerdown",e=>{
- const el=e.target.closest(".pc");if(!el||!hid("#nxt"))return;audio();
- dr={i:+el.dataset.i};const p=BP[dr.i],gh=$("#gh");
- gh.innerHTML=pcH(p,BCELL(),3);gh.style.display="block";el.style.opacity=.3;dpos(e);
-});
-addEventListener("pointermove",e=>{if(dr)dpos(e)});
-addEventListener("pointerup",()=>endDrag(true));
-addEventListener("pointercancel",()=>endDrag(false));
-/* ---- Color Sort: pour matching colours until every tube is one colour ---- */
-const SC=["#ef4444","#f59e0b","#facc15","#22c55e","#14b8a6","#3b82f6","#8b5cf6","#ec4899","#78716c"];
-function newSort(){
- const c=Math.min(2+sl2,9),balls=[];
- for(let i=0;i<c;i++)for(let k=0;k<4;k++)balls.push(i);
- balls.sort(()=>Math.random()-.5);ST=[];
- for(let i=0;i<c;i++)ST.push(balls.slice(i*4,i*4+4));
- ST.push([],[]);ss=-1;sh=[];smv=0;drawS();
-}
-function drawS(){
- $("#srt").innerHTML=ST.map((t,i)=>`<div class="tb${ss==i?" sel":""}" data-i="${i}">${t.map(b=>`<i style="background:${SC[b]}"></i>`).join("")}</div>`).join("");
- $("#plt").textContent="Stage "+sl2+"   ·   Moves "+smv;
-}
-$("#srt").onclick=e=>{
- const t=e.target.closest("[data-i]");if(!t||!hid("#nxt"))return;audio();const i=+t.dataset.i;
- if(ss<0){if(ST[i].length){ss=i;beep(500,.05,"triangle",.2)}}
- else if(ss==i)ss=-1;
- else{
-  const a=ST[ss],b=ST[i],top=a[a.length-1];
-  if(a.length&&b.length<4&&(!b.length||b[b.length-1]==top)){
-   sh.push(JSON.stringify(ST));
-   while(a.length&&a[a.length-1]==top&&b.length<4)b.push(a.pop());
-   smv++;beep(700,.08,"triangle",.2);ss=-1;drawS();
-   if(ST.every(x=>!x.length||(x.length==4&&x.every(y=>y==x[0]))))stageEnd("next");
-   return;
-  }
-  ss=ST[i].length?i:-1;
+/* ---- Fruit Match: swap neighbours, match 3+, reach the target score in limited moves ---- */
+const MT=["🍎","🍋","🍇","🍓","🍊","🥝"],rnd=()=>Math.random()*6|0;
+const mtar=()=>400+ml*200,mmax=()=>Math.max(14,25-ml);
+function mFind(){
+ const o=new Set();
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const v=M[r*8+c];if(v<0)continue;
+  if(c<6&&M[r*8+c+1]==v&&M[r*8+c+2]==v)[0,1,2].forEach(k=>o.add(r*8+c+k));
+  if(r<6&&M[(r+1)*8+c]==v&&M[(r+2)*8+c]==v)[0,1,2].forEach(k=>o.add((r+k)*8+c));
  }
- drawS();
+ return o;
+}
+function mFall(){for(let c=0;c<8;c++){const col=[];for(let r=7;r>=0;r--)if(M[r*8+c]>=0)col.push(M[r*8+c]);while(col.length<8)col.push(rnd());for(let r=7;r>=0;r--)M[r*8+c]=col[7-r]}}
+function hasMove(){
+ for(let i=0;i<64;i++)for(const j of[i+1,i+8]){
+  if(j>63||(j==i+1&&(i&7)==7))continue;
+  [M[i],M[j]]=[M[j],M[i]];const ok=mFind().size>0;[M[i],M[j]]=[M[j],M[i]];if(ok)return true;
+ }
+ return false;
+}
+function shuffleM(){let f;do{M=M.map(()=>rnd());while((f=mFind()).size)M=M.map((v,i)=>f.has(i)?rnd():v)}while(!hasMove())}
+function newMat(){M=Array(64).fill(0);shuffleM();msc=0;mmv=mmax();msel=-1;mbusy=false;drawM()}
+function drawM(){
+ $("#mtg").innerHTML=M.map((v,i)=>`<button class="cell${msel==i?" sel":""}" data-i="${i}">${v>=0?MT[v]:""}</button>`).join("");
+ $("#plt").textContent="Stage "+ml+"  ·  "+msc+" / "+mtar()+"  ·  Moves "+mmv;
+}
+$("#mtg").onclick=async e=>{
+ const b=e.target.closest("[data-i]");if(!b||mbusy||!hid("#nxt"))return;audio();const i=+b.dataset.i;
+ if(msel<0){msel=i;drawM();return}
+ if(msel==i){msel=-1;drawM();return}
+ const a=msel;
+ if(Math.abs((a>>3)-(i>>3))+Math.abs((a&7)-(i&7))!=1){msel=i;drawM();return}
+ msel=-1;[M[a],M[i]]=[M[i],M[a]];
+ if(!mFind().size){[M[a],M[i]]=[M[i],M[a]];beep(150,.15,"sawtooth",.15);drawM();return}
+ mbusy=true;mmv--;let combo=0,f;
+ while((f=mFind()).size){
+  combo++;msc+=f.size*10*combo;f.forEach(k=>M[k]=-1);drawM();beep(520+combo*110,.12,"square",.18);await sleep(260);
+  mFall();drawM();await sleep(220);
+ }
+ if(!hasMove())shuffleM();
+ mbusy=false;drawM();
+ if(msc>=mtar())stageEnd("next");else if(mmv<=0)stageEnd("retry");
 };
-$("#sun").onclick=()=>{if(sh.length){ST=JSON.parse(sh.pop());ss=-1;smv=Math.max(0,smv-1);$("#nxt").classList.add("hidden");drawS()}};
-$("#sre").onclick=()=>{$("#nxt").classList.add("hidden");newSort()};
+/* ---- Merge Money: merge identical items to build up to 👑 ---- */
+const ML=["","🪙","💵","💰","💳","🏦","💎","👑"];
+const mgT=()=>Math.min(mgl+2,7),mgN=()=>mgl>5?mgl-4:1;
+function newMrg(){MG=Array(25).fill(0);for(let k=0;k<5;k++)mgAdd(true);mgs=-1;mgmade=0;drawG()}
+function mgAdd(q){
+ const e=MG.map((v,i)=>v?-1:i).filter(i=>i>=0);if(!e.length)return;
+ MG[e[Math.random()*e.length|0]]=1;
+ if(!q){beep(660,.06,"triangle",.2);drawG();mgCheck()}
+}
+function mgCheck(){if(MG.some(v=>!v))return;if(!MG.some((v,i)=>v<7&&MG.some((w,j)=>j>i&&w==v)))stageEnd("retry")}
+function drawG(){
+ $("#mgg").innerHTML=MG.map((v,i)=>`<button class="cell${mgs==i?" sel":""}" data-i="${i}" style="font-size:34px">${ML[v]}</button>`).join("");
+ $("#plt").textContent="Stage "+mgl+"  ·  Make "+(mgN()>1?mgN()+" × ":"")+ML[mgT()]+"  ("+mgmade+"/"+mgN()+")";
+}
+$("#mga").onclick=()=>{if(hid("#nxt")){audio();mgAdd(false)}};
+$("#mgg").onclick=e=>{
+ const b=e.target.closest("[data-i]");if(!b||!hid("#nxt"))return;audio();const i=+b.dataset.i;
+ if(mgs<0){if(MG[i])mgs=i}
+ else if(mgs==i)mgs=-1;
+ else if(!MG[i]){MG[i]=MG[mgs];MG[mgs]=0;mgs=-1;beep(400,.05,"triangle",.15)}
+ else if(MG[i]==MG[mgs]&&MG[i]<7){
+  const n=MG[i]+1;MG[i]=n;MG[mgs]=0;mgs=-1;
+  [0,1,2].forEach(k=>setTimeout(()=>beep(nf(60+n*3+k*4),.12,"square",.16),k*70));
+  if(n==mgT())mgmade++;
+ }else mgs=MG[i]?i:-1;
+ drawG();
+ if(mgmade>=mgN())stageEnd("next");else mgCheck();
+};
 $("#plb").onclick=closePlay;
 $("#play").addEventListener("click",e=>{const g=e.target.closest("[data-g]");if(g)showG(g.dataset.g)});
 $("#pls").onchange=()=>{audio();music($("#pls").value)};
