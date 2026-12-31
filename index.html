@@ -36,20 +36,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .modal.kpo{padding-bottom:calc(312px + env(safe-area-inset-bottom,0px))}
 #fa.act{border-color:var(--ac)}
 .pv{color:var(--mut);font-size:13px;margin-top:4px}
-.plh{display:flex;gap:10px;align-items:center;width:100%;max-width:360px;margin-bottom:8px}
-.plh b{flex:1}
-.plh select{padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card)}
-#plc{width:100%;max-width:360px;border-radius:16px;touch-action:none}
-#plt{margin:8px 0;color:var(--mut);font-size:14px}
 [dir=rtl] .it,[dir=rtl] .mb,[dir=rtl] .lg,[dir=rtl] .card{text-align:right}
-.cell{aspect-ratio:1;border-radius:10px;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:26px;padding:0;transition:transform .1s}
-.cell.sel{outline:3px solid var(--ac);transform:scale(1.07)}
-.cell:active{transform:scale(.94)}
-.gb8{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:100%}
-.gb5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%}
-.pill.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.g48{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;background:var(--bd);padding:8px;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
-.t{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;background:var(--card);color:var(--tx)}
+.sb{display:flex;align-items:center;justify-content:center;width:100%;padding:13px 14px 13px 44px;margin-bottom:10px;border-radius:12px;border:1px solid var(--bd);background:#fff;color:#14212b;font-weight:600;font-size:16px;position:relative}
+.sb svg{width:20px;height:20px;position:absolute;left:16px;top:50%;margin-top:-10px}
+.sb.ap{background:#000;color:#fff;border-color:#555}
+.dv{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0 12px}
+.dv::before,.dv::after{content:"";flex:1;height:1px;background:var(--bd)}
 .pill{padding:5px 11px;border:1px solid var(--bd);border-radius:99px;background:var(--card);font-size:13px;white-space:nowrap}
 .cmp .it{padding:5px 10px;margin-bottom:3px;gap:8px}
 .cmp .em{font-size:20px;width:28px}
@@ -155,19 +147,14 @@ footer{padding:28px 14px 12px;text-align:center;color:var(--mut);font-size:13px}
 </footer>
 <button id="fab" aria-label="Add entry">+</button>
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
-<div id="play" class="hidden" style="position:fixed;inset:0;z-index:28;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 14px;overflow-y:auto">
- <div class="plh"><button id="plb" class="ic" aria-label="Back">‹</button><b>🎮 Play</b><select id="pls" aria-label="Music"><option>Lo-fi Chill</option><option>Happy Pop</option><option>Night Groove</option><option>Calm Keys</option><option>Off</option></select></div>
- <div class="qe" style="justify-content:center;gap:8px;margin-bottom:6px"><button class="pill on" data-g="mat">🍓 Fruit Match</button><button class="pill" data-g="mrg">🪙 Merge Money</button></div>
- <div id="plt"></div>
- <button id="nxt" class="pill hidden" style="margin:4px 0 8px;font-size:16px;padding:9px 20px"></button>
- <div id="gma" class="hidden" style="width:100%;max-width:360px"><div id="mtg" class="gb8"></div><p style="color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0">Tap a fruit, then a neighbour to swap. Match 3 or more!</p></div>
- <div id="gmg" class="hidden" style="width:100%;max-width:360px"><div id="mgg" class="gb5"></div><button id="mga" class="pill" style="margin:14px auto 0;display:block;font-size:16px;padding:10px 22px">➕ New coin</button><p style="color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0">Tap two identical items to merge them. Tap an empty square to move.</p></div>
- <p style="color:var(--mut);font-size:13px;text-align:center;margin:14px 0 0">🔊 No sound? Switch off the silent switch and raise the volume.<br>Tap ‹ to go back.</p>
-</div>
 <div id="kp" class="kp hidden"><div class="kph"><span>Amount</span><button id="kpx" aria-label="Close keypad">✕</button></div><div class="kg" id="kg"></div></div>
-<div id="login" class="modal" style="z-index:30;align-items:center;background:var(--bg)"><div class="sheet" style="width:calc(100% - 32px);max-width:420px;margin:0 auto;border-radius:20px;max-height:none">
+<div id="login" class="modal" style="z-index:30;align-items:center;background:var(--bg)"><div class="sheet" style="width:calc(100% - 32px);max-width:420px;margin:0 auto;border-radius:20px;max-height:94vh">
 <h2>💸 My Daily Expenses</h2>
-<p style="color:var(--mut);margin:0 0 12px">Sign in to keep your entries safe online and use them on any phone.</p>
+<p style="color:var(--mut);margin:0 0 14px">Get started in one tap. Your entries stay safe online and work on any phone.</p>
+<button class="sb" data-sp="google"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+<button class="sb ap" data-sp="apple"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Continue with Apple</button>
+<button class="sb" data-sp="microsoft"><svg viewBox="0 0 24 24"><rect x="1" y="1" width="10" height="10" fill="#f25022"/><rect x="13" y="1" width="10" height="10" fill="#7fba00"/><rect x="1" y="13" width="10" height="10" fill="#00a4ef"/><rect x="13" y="13" width="10" height="10" fill="#ffb900"/></svg>Continue with Microsoft</button>
+<div class="dv"><span>or continue with email</span></div>
 <div class="f hidden" id="lnm"><label>Your name</label><input id="ln" autocomplete="name"></div>
 <div class="f"><label>Email</label><input id="le" type="email" autocomplete="email"></div>
 <div class="f"><label>Password (6+ characters)</label><input id="lp" type="password" autocomplete="current-password"></div>
@@ -193,6 +180,8 @@ const firebaseConfig = {
 /* ================================================================================= */
 /* Footer credit line: change this text to your name or brand, e.g. "Created by Hiren · HB Apps" */
 const CREDIT="✨ Created by [Henry EasyApps]";
+/* One-tap sign-in buttons. Set a provider to false to hide its button until it is switched on in Firebase. */
+const SIGNIN={google:true,apple:true,microsoft:true};
 const KEY="expenseTracker.v1";
 const CAT={
  exp:[["Grocery","🛒"],["Milk & Dairy","🥛"],["Food & Dining","🍽️"],["Commute","🚌"],["Petrol","⛽"],["Bills","🧾"],["Rent / EMI","🏠"],["Charity","🙏"],["Health","💊"],["Shopping","🛍️"],["Education","📚"],["Entertainment","🎬"],["Other","📦"]],
@@ -484,7 +473,6 @@ function openMenu(){
  <button class="mb" id="mx">📊 Download Excel file<small>All entries plus a monthly summary</small></button>
  <button class="mb" id="ms">📤 Send backup to wife / partner<small>Share a backup file on WhatsApp, Mail, etc.</small></button>
  <button class="mb" id="mi">📥 Import a backup<small>Merges entries from a backup file. Nothing is overwritten.</small></button>
- <button class="mb" id="mg">🎮 Play games<small>Fruit Match, Merge Money · or swipe left on the main screen</small></button>
  <button class="mb" id="mlg">🌐 Language<small>${(LG.find(x=>x[0]==P.lang)||["","English"])[1]}</small></button>
  <button class="mb" id="mcur">💱 Currency<small>Currently ${esc((S.cur||"₹").trim())}</small></button>
  <button class="mb" id="mpv">🔒 Privacy policy</button>
@@ -500,7 +488,6 @@ function openMenu(){
  $("#mi").onclick=()=>$("#file").click();
  $("#file").onchange=importBackup;
  $("#mo").onclick=()=>{closeModal();auth.signOut()};
- $("#mg").onclick=()=>{closeModal();openPlay()};
  $("#mcur").onclick=openCur;
  $("#mlg").onclick=openLang;
  $("#mpv").onclick=()=>{location.href="privacy.html"};
@@ -597,140 +584,16 @@ function openCur(){
 }
 async function delAcct(){
  if(!confirm("Permanently delete your account and ALL your entries? This cannot be undone."))return;
- const u=auth.currentUser,pw=prompt("Enter your password to confirm:");if(!pw)return;
+ const u=auth.currentUser,pid=(u.providerData[0]||{}).providerId;
+ let pw=null;if(pid=="password"){pw=prompt("Enter your password to confirm:");if(!pw)return}
  try{
-  await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw));
+  if(pid=="password")await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw));
+  else await u.reauthenticateWithPopup(pid=="google.com"?PROV.google():pid=="apple.com"?PROV.apple():PROV.microsoft());
   for(let i=0;i<tx.length;i+=400){const b=db.batch();tx.slice(i,i+400).forEach(x=>b.delete(col().doc(x.id)));await b.commit()}
   await Promise.all([db.collection("users").doc(uid).collection("settings").doc("main").delete(),db.collection("members").doc(uid).delete(),db.collection("presence").doc(uid).delete()].map(p=>p.catch(()=>{})));
   await u.delete();closeModal();alert("Your account has been deleted.");
  }catch(e){alert(e.code=="auth/wrong-password"||e.code=="auth/invalid-credential"?"Wrong password.":e.message)}
 }
-
-/* ---------- Swipe-left games + music ---------- */
-let ac=null,mt=null,ms=0,sil=null,ext=null,cur="mat";
-let M=[],msel=-1,mmv=0,msc=0,ml=1,mbusy=false,MG=[],mgs=-1,mgl=1,mgmade=0;
-try{ml=+localStorage.getItem("g_ml")||1;mgl=+localStorage.getItem("g_mg")||1}catch(e){}
-const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const sleep=t=>new Promise(r=>setTimeout(r,t));
-const TR={
- "Lo-fi Chill":{bpm:82,w:"triangle",l:[64,0,67,0,71,0,69,0,64,0,67,0,62,0,65,0],b:[40,0,0,0,47,0,0,0,45,0,0,0,43,0,0,0],h:0},
- "Happy Pop":{bpm:124,w:"square",l:[72,76,79,76,72,76,79,84,71,74,79,74,71,74,79,83],b:[48,0,55,0,48,0,55,0,43,0,50,0,43,0,50,0],h:1},
- "Night Groove":{bpm:108,w:"sawtooth",l:[0,60,0,63,0,67,0,63,0,58,0,62,0,65,0,62],b:[36,0,36,43,0,36,0,41,34,0,34,41,0,34,0,39],h:1},
- "Calm Keys":{bpm:70,w:"sine",l:[60,64,67,72,67,64,60,64,62,65,69,74,69,65,62,65],b:[36,0,0,0,0,0,0,0,38,0,0,0,0,0,0,0],h:0}};
-function audio(){
- try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
- try{if(!sil){sil=new Audio("data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");sil.loop=true}const p=sil.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
- try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume()}catch(e){}
-}
-function beep(f,d,w,v){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
-const nf=n=>440*2**((n-69)/12);
-function music(name){
- clearInterval(mt);mt=null;if(ext){ext.pause();ext=null}
- if(!name||name=="Off")return;
- if(name.startsWith("music/")){ext=new Audio(name);ext.loop=true;ext.volume=.7;const p=ext.play();if(p&&p.catch)p.catch(()=>{});return}
- const t=TR[name];if(!t)return;audio();ms=0;
- mt=setInterval(()=>{const l=t.l[ms%16],b=t.b[ms%16];if(l)beep(nf(l),.22,t.w,.09);if(b)beep(nf(b),.4,"triangle",.14);if(t.h&&ms%2==0)beep(9000,.03,"square",.012);ms++},30000/t.bpm);
-}
-["track1","track2","track3"].forEach(n=>fetch("music/"+n+".mp3",{method:"HEAD"}).then(r=>{if(r.ok){const o=document.createElement("option");o.value="music/"+n+".mp3";o.textContent="🎵 Track "+n.slice(-1);$("#pls").appendChild(o)}}).catch(()=>{}));
-const hid=id=>$(id).classList.contains("hidden");
-function openPlay(){$("#play").classList.remove("hidden");audio();showG(cur);music($("#pls").value)}
-function closePlay(){$("#play").classList.add("hidden");music("Off");if(sil)sil.pause()}
-function showG(g){
- cur=g;$("#nxt").classList.add("hidden");
- $("#gma").classList.toggle("hidden",g!="mat");$("#gmg").classList.toggle("hidden",g!="mrg");
- document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g==g));
- if(g=="mat")newMat();else newMrg();
-}
-function stageEnd(m){
- const b=$("#nxt");b.dataset.m=m;b.textContent=m=="next"?"▶ Next stage":"↻ Retry stage";b.classList.remove("hidden");
- if(m=="next"){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16,"square",.2),i*130));$("#plt").textContent="🎉 Stage complete!"}
- else{beep(150,.4,"sawtooth",.25);$("#plt").textContent="Out of moves. Try again!"}
-}
-$("#nxt").onclick=()=>{
- const m=$("#nxt").dataset.m;$("#nxt").classList.add("hidden");
- if(cur=="mat"){if(m=="next"){ml++;sv("g_ml",ml)}newMat()}else{if(m=="next"){mgl++;sv("g_mg",mgl)}newMrg()}
-};
-/* ---- Fruit Match: swap neighbours, match 3+, reach the target score in limited moves ---- */
-const MT=["🍎","🍋","🍇","🍓","🍊","🥝"],rnd=()=>Math.random()*6|0;
-const mtar=()=>400+ml*200,mmax=()=>Math.max(14,25-ml);
-function mFind(){
- const o=new Set();
- for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-  const v=M[r*8+c];if(v<0)continue;
-  if(c<6&&M[r*8+c+1]==v&&M[r*8+c+2]==v)[0,1,2].forEach(k=>o.add(r*8+c+k));
-  if(r<6&&M[(r+1)*8+c]==v&&M[(r+2)*8+c]==v)[0,1,2].forEach(k=>o.add((r+k)*8+c));
- }
- return o;
-}
-function mFall(){for(let c=0;c<8;c++){const col=[];for(let r=7;r>=0;r--)if(M[r*8+c]>=0)col.push(M[r*8+c]);while(col.length<8)col.push(rnd());for(let r=7;r>=0;r--)M[r*8+c]=col[7-r]}}
-function hasMove(){
- for(let i=0;i<64;i++)for(const j of[i+1,i+8]){
-  if(j>63||(j==i+1&&(i&7)==7))continue;
-  [M[i],M[j]]=[M[j],M[i]];const ok=mFind().size>0;[M[i],M[j]]=[M[j],M[i]];if(ok)return true;
- }
- return false;
-}
-function shuffleM(){let f;do{M=M.map(()=>rnd());while((f=mFind()).size)M=M.map((v,i)=>f.has(i)?rnd():v)}while(!hasMove())}
-function newMat(){M=Array(64).fill(0);shuffleM();msc=0;mmv=mmax();msel=-1;mbusy=false;drawM()}
-function drawM(){
- $("#mtg").innerHTML=M.map((v,i)=>`<button class="cell${msel==i?" sel":""}" data-i="${i}">${v>=0?MT[v]:""}</button>`).join("");
- $("#plt").textContent="Stage "+ml+"  ·  "+msc+" / "+mtar()+"  ·  Moves "+mmv;
-}
-$("#mtg").onclick=async e=>{
- const b=e.target.closest("[data-i]");if(!b||mbusy||!hid("#nxt"))return;audio();const i=+b.dataset.i;
- if(msel<0){msel=i;drawM();return}
- if(msel==i){msel=-1;drawM();return}
- const a=msel;
- if(Math.abs((a>>3)-(i>>3))+Math.abs((a&7)-(i&7))!=1){msel=i;drawM();return}
- msel=-1;[M[a],M[i]]=[M[i],M[a]];
- if(!mFind().size){[M[a],M[i]]=[M[i],M[a]];beep(150,.15,"sawtooth",.15);drawM();return}
- mbusy=true;mmv--;let combo=0,f;
- while((f=mFind()).size){
-  combo++;msc+=f.size*10*combo;f.forEach(k=>M[k]=-1);drawM();beep(520+combo*110,.12,"square",.18);await sleep(260);
-  mFall();drawM();await sleep(220);
- }
- if(!hasMove())shuffleM();
- mbusy=false;drawM();
- if(msc>=mtar())stageEnd("next");else if(mmv<=0)stageEnd("retry");
-};
-/* ---- Merge Money: merge identical items to build up to 👑 ---- */
-const ML=["","🪙","💵","💰","💳","🏦","💎","👑"];
-const mgT=()=>Math.min(mgl+2,7),mgN=()=>mgl>5?mgl-4:1;
-function newMrg(){MG=Array(25).fill(0);for(let k=0;k<5;k++)mgAdd(true);mgs=-1;mgmade=0;drawG()}
-function mgAdd(q){
- const e=MG.map((v,i)=>v?-1:i).filter(i=>i>=0);if(!e.length)return;
- MG[e[Math.random()*e.length|0]]=1;
- if(!q){beep(660,.06,"triangle",.2);drawG();mgCheck()}
-}
-function mgCheck(){if(MG.some(v=>!v))return;if(!MG.some((v,i)=>v<7&&MG.some((w,j)=>j>i&&w==v)))stageEnd("retry")}
-function drawG(){
- $("#mgg").innerHTML=MG.map((v,i)=>`<button class="cell${mgs==i?" sel":""}" data-i="${i}" style="font-size:34px">${ML[v]}</button>`).join("");
- $("#plt").textContent="Stage "+mgl+"  ·  Make "+(mgN()>1?mgN()+" × ":"")+ML[mgT()]+"  ("+mgmade+"/"+mgN()+")";
-}
-$("#mga").onclick=()=>{if(hid("#nxt")){audio();mgAdd(false)}};
-$("#mgg").onclick=e=>{
- const b=e.target.closest("[data-i]");if(!b||!hid("#nxt"))return;audio();const i=+b.dataset.i;
- if(mgs<0){if(MG[i])mgs=i}
- else if(mgs==i)mgs=-1;
- else if(!MG[i]){MG[i]=MG[mgs];MG[mgs]=0;mgs=-1;beep(400,.05,"triangle",.15)}
- else if(MG[i]==MG[mgs]&&MG[i]<7){
-  const n=MG[i]+1;MG[i]=n;MG[mgs]=0;mgs=-1;
-  [0,1,2].forEach(k=>setTimeout(()=>beep(nf(60+n*3+k*4),.12,"square",.16),k*70));
-  if(n==mgT())mgmade++;
- }else mgs=MG[i]?i:-1;
- drawG();
- if(mgmade>=mgN())stageEnd("next");else mgCheck();
-};
-$("#plb").onclick=closePlay;
-$("#play").addEventListener("click",e=>{const g=e.target.closest("[data-g]");if(g)showG(g.dataset.g)});
-$("#pls").onchange=()=>{audio();music($("#pls").value)};
-/* swipe left on the main screen opens the games */
-let sx=0,sy=0;
-addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-addEventListener("touchend",e=>{
- const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
- if(dx<-90&&Math.abs(dy)<50&&hid("#modal")&&hid("#login")&&hid("#play")&&!e.target.closest(".per,.qe,input")&&!document.body.classList.contains("srch"))openPlay();
-},{passive:true});
 
 /* ---------- Clock, credit, live stats ---------- */
 let uname="",pt=null;
@@ -812,12 +675,29 @@ $("#lfg").onclick=async()=>{
  const e=$("#le").value.trim();if(!e){$("#lerr").textContent="Type your email first, then tap Forgot password.";return}
  try{await auth.sendPasswordResetEmail(e);$("#lerr").textContent="Reset link sent. Check your email."}catch(x){$("#lerr").textContent=MSG[x.code]||x.message}
 };
+const PROV={
+ google:()=>new firebase.auth.GoogleAuthProvider(),
+ apple:()=>{const p=new firebase.auth.OAuthProvider("apple.com");p.addScope("email");p.addScope("name");return p},
+ microsoft:()=>{const p=new firebase.auth.OAuthProvider("microsoft.com");p.setCustomParameters({prompt:"select_account"});return p}};
+Object.keys(SIGNIN).forEach(k=>{if(!SIGNIN[k]){const b=document.querySelector('[data-sp="'+k+'"]');if(b)b.classList.add("hidden")}});
+const sErr=x=>x.code=="auth/operation-not-allowed"?"This sign-in method will be available soon. Please use another option.":x.code=="auth/account-exists-with-different-credential"?"This email already has an account with another sign-in method. Use that one.":(MSG[x.code]||x.message);
+async function social(k){
+ if(!auth)return;$("#lerr").textContent="";const p=PROV[k]();
+ try{await auth.signInWithPopup(p)}
+ catch(x){
+  if(x.code=="auth/popup-blocked"||x.code=="auth/operation-not-supported-in-this-environment"){try{await auth.signInWithRedirect(p);return}catch(y){x=y}}
+  if(x.code=="auth/popup-closed-by-user"||x.code=="auth/cancelled-popup-request")return;
+  $("#lerr").textContent=sErr(x);
+ }
+}
+document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>social(b.dataset.sp));
 authUI();
 if(firebaseConfig.apiKey==="1:352644208035:web:c9993ea24457a48b1d7616"){
  $("#lerr").textContent="Setup needed: paste your Firebase config at the top of index.html.";
 }else{
  firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
  db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+ auth.getRedirectResult().catch(x=>{$("#lerr").textContent=sErr(x)});
  auth.onAuthStateChanged(u=>{
   if(unsub){unsub();unsub=null}
   if(unsub2){unsub2();unsub2=null}
